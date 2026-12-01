@@ -26,7 +26,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from scipy import stats
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression
 
 from fpl.models.minutes import MinutesModel
 from fpl.models.team_strength import TeamStrength
@@ -132,6 +132,43 @@ def fit_bonus(train: pd.DataFrame) -> BonusModel:
     return BonusModel(reg, list(X.columns))
 
 
+@dataclass
+class BonusDraw:
+    """P(bonus = 0/1/2/3 | realised match events) for a starter: a multinomial logistic
+    regression on the same features as ``fit_bonus``. The simulations sample bonus from it
+    given each draw's goals, assists, clean sheet, saves and DefCon, so bonus comes with the
+    returns. Logits are computed in numpy over whole (draws x players) arrays."""
+    classes: np.ndarray  # bonus values, e.g. [0, 1, 2, 3]
+    coef: np.ndarray     # classes x features
+    intercept: np.ndarray
+    cols: list[str]
+
+    def sample(self, feats: dict[str, np.ndarray], rng: np.random.Generator) -> np.ndarray:
+        shape = next(iter(feats.values())).shape
+        logits = np.stack([np.full(shape, self.intercept[c]) + sum(
+            self.coef[c, j] * feats[col] for j, col in enumerate(self.cols))
+            for c in range(len(self.classes))], axis=-1)
+        logits -= logits.max(axis=-1, keepdims=True)
+        p = np.exp(logits)
+        cum = np.cumsum(p / p.sum(axis=-1, keepdims=True), axis=-1)
+        k = (rng.random(shape)[..., None] > cum).sum(axis=-1)
+        return self.classes[np.minimum(k, len(self.classes) - 1)].astype(float)
+
+
+def fit_bonus_draw(train: pd.DataFrame) -> BonusDraw | None:
+    st = train[train["starts"] > 0]
+    y = st["bonus"].clip(0, 3).astype(int)
+    if y.nunique() < 2:
+        return None
+    thr = st["position"].map(DEFCON_THRESHOLD).fillna(10_000)
+    dc = st["cbit"].where(st["position"] == "DEF", st["cbirt"])
+    cs = (st["clean_sheets"] > 0) & st["position"].isin(["GKP", "DEF"])
+    X = _bonus_frame(st["goals_scored"], st["assists"], cs.astype(float),
+                     st["saves"] // 3, (dc >= thr).astype(float), st["position"])
+    reg = LogisticRegression(max_iter=2000).fit(X, y)
+    return BonusDraw(reg.classes_.astype(int), reg.coef_, reg.intercept_, list(X.columns))
+
+
 def team_average_lambdas(team: TeamStrength, team_matches: pd.DataFrame) -> pd.DataFrame:
     """Each team's mean model lambda_for / lambda_against over its past fixtures."""
     rows = []
@@ -198,18 +235,25 @@ def expected_points(
     out = pd.concat([r[ids], comp], axis=1)
     out["e_goals"], out["e_assists"], out["p_cs"], out["p_defcon"] = e_goals, e_assists, p_cs, p_dc
     out["lambda_for"], out["lambda_against"] = lf, la
+    # per-90 saves (opponent-adjusted) and expected yellows, for the simulations' draws
+    out["saves90"] = np.where(pos == "GKP", rt["saves90"].fillna(0).to_numpy() * f_def, 0.0)
+    out["e_yellow"] = rt["yellow90"].fillna(0).to_numpy() * emin / 90
     for c in ("p_start", "p_appear", "p_60", "e_minutes"):
         out[c] = mnt[c].to_numpy()
     return out
 
 
-def simulate(xp: pd.DataFrame, rules: GameRules, n: int = 4000, seed: int = 0) -> np.ndarray:
+def simulate(xp: pd.DataFrame, rules: GameRules, n: int = 4000, seed: int = 0,
+             bonus: BonusDraw | None = None) -> np.ndarray:
     """Monte Carlo points per row (n draws): for captaincy / TC variance and quantiles.
 
     Components are drawn independently given the row's parameters (start, 60+, goals,
-    assists, clean sheet, DefCon); bonus and cards enter at their expected values. Means
-    match ``expected_points`` closely; tails are what this adds.
+    assists, clean sheet, DefCon, saves, yellow cards); goals conceded enter at their
+    expected value. With ``bonus`` the bonus is drawn from the draw's own events (see
+    ``BonusDraw``), rescaled per row to the row's expected bonus; without it, bonus enters at
+    its expected value. Means match ``expected_points`` closely; tails are what this adds.
     """
+    xp = xp.reset_index(drop=True)
     rng = np.random.default_rng(seed)
     k = len(xp)
     start, played60, appear, mins_frac = _draw_minutes(xp, rng, n)
@@ -218,7 +262,7 @@ def simulate(xp: pd.DataFrame, rules: GameRules, n: int = 4000, seed: int = 0) -
     a = rng.poisson(a_rate)
     cs = played60 & (rng.random((n, k)) < xp["p_cs"].to_numpy())
     dc = _draw_defcon(xp, rng, start)
-    total = _total(xp, rules, appear, played60, g, a, cs, dc)
+    total = _total(xp, rules, appear, played60, g, a, cs, dc, rng, start, mins_frac, bonus)
     return total + xp["pts_conceded"].to_numpy()
 
 
@@ -247,17 +291,53 @@ def _draw_defcon(xp: pd.DataFrame, rng: np.random.Generator, start: np.ndarray) 
     return start & (rng.random(start.shape) < pdc)
 
 
-def _total(xp, rules, appear, played60, g, a, cs, dc) -> np.ndarray:
-    """Points from drawn components; saves, bonus and cards enter at their expected values."""
+BONUS_SCALE_CLIP = (0.5, 2.0)  # per-row rescale of drawn bonus to the row's expected bonus
+
+
+def _total(xp, rules, appear, played60, g, a, cs, dc, rng, start, mins_frac,
+           bonus: BonusDraw | None) -> np.ndarray:
+    """Points from drawn components. Saves and yellow cards are drawn when the rows carry
+    ``saves90``/``e_yellow`` (else their expected values); bonus is drawn with ``bonus``."""
     pos = xp["position"].to_numpy()
     pts = lambda stat: np.array([rules.points(stat, p) for p in pos], dtype=float)  # noqa: E731
     total = (appear * 1.0 + played60 * 1.0 + g * pts("goals_scored") + a * pts("assists")
              + cs * pts("clean_sheets") + dc * pts("defensive_contribution"))
-    return total + (xp["pts_saves"] + xp["pts_bonus"] + xp["pts_cards"]).to_numpy()
+    if "saves90" in xp:
+        saves = np.where(start, rng.poisson(xp["saves90"].to_numpy() * mins_frac), 0)
+        total = total + (saves // 3) * rules.points("saves", "GKP")
+    else:
+        saves = np.zeros_like(g)
+        total = total + xp["pts_saves"].to_numpy()
+    if "e_yellow" in xp:
+        scale = xp["e_minutes"].to_numpy() / 90
+        rate = xp["e_yellow"].to_numpy() / np.where(scale > 0, scale, 1e-9) * mins_frac
+        booked = appear & (rng.random(g.shape) < np.clip(rate, 0, 1))
+        total = total + booked * rules.points("yellow_cards", "MID")
+    else:
+        total = total + xp["pts_cards"].to_numpy()
+    return total + _bonus_points(xp, bonus, rng, start, g, a, cs, dc, saves)
+
+
+def _bonus_points(xp, bonus, rng, start, g, a, cs, dc, saves) -> np.ndarray:
+    exp_b = xp["pts_bonus"].to_numpy()
+    if bonus is None:
+        return np.broadcast_to(exp_b, g.shape)
+    pos = xp["position"].to_numpy()
+    f = {"goals": g.astype(float), "assists": a.astype(float),
+         "cs_def": (cs & np.isin(pos, ["GKP", "DEF"])).astype(float),
+         "saves3": (saves // 3).astype(float), "dc_hit": dc.astype(float)}
+    for p in ("GKP", "DEF", "MID"):
+        is_p = np.broadcast_to((pos == p).astype(float), g.shape)
+        f[f"pos_{p}"] = is_p
+        f[f"goals_{p}"] = f["goals"] * is_p
+    b = np.where(start, bonus.sample(f, rng), 0.0)
+    m = b.mean(axis=0)
+    factor = np.where(m > 0, np.clip(exp_b / np.where(m > 0, m, 1), *BONUS_SCALE_CLIP), 1.0)
+    return np.where(m > 0, b * factor, exp_b)
 
 
 def simulate_joint(xp: pd.DataFrame, rules: GameRules, n: int = 4000,
-                   seed: int = 0) -> np.ndarray:
+                   seed: int = 0, bonus: BonusDraw | None = None) -> np.ndarray:
     """Monte Carlo points per row (n draws) with **one score per match**, shared by every
     player in it, so players in the same match are correlated as they are on the pitch:
     a defender's clean sheet and goals conceded come from the same draw as the opposing
@@ -271,8 +351,9 @@ def simulate_joint(xp: pd.DataFrame, rules: GameRules, n: int = 4000,
       - each team goal is an assist for a player with probability his assist rate / team
         rate (a thinning, so his assists stay Poisson with his own mean).
     Clean sheet = 60+ minutes and the opponent scored 0; goals conceded = the opponent's
-    goals while he was on (thinned by minutes). DefCon, minutes, saves, bonus and cards are
-    as in ``simulate``. Each player's marginal matches ``simulate``; only the joint changes.
+    goals while he was on (thinned by minutes). DefCon, minutes, saves, yellow cards and
+    bonus are as in ``simulate`` (bonus drawn from the draw's events with ``bonus``).
+    Each player's marginal matches ``simulate``; only the joint changes.
     """
     rng = np.random.default_rng(seed)
     r = xp.reset_index(drop=True)
@@ -305,7 +386,7 @@ def simulate_joint(xp: pd.DataFrame, rules: GameRules, n: int = 4000,
         if k else np.zeros((n, 0), dtype=np.int64)
     cs = played60 & (against == 0)
     dc = _draw_defcon(r, rng, start)
-    total = _total(r, rules, appear, played60, g, a, cs, dc)
+    total = _total(r, rules, appear, played60, g, a, cs, dc, rng, start, mins_frac, bonus)
     pos = r["position"].to_numpy()
     concede = np.isin(pos, ["GKP", "DEF"])
     if concede.any():
@@ -316,5 +397,5 @@ def simulate_joint(xp: pd.DataFrame, rules: GameRules, n: int = 4000,
     return total
 
 
-__all__ = ["MinutesModel", "expected_points", "fit_bonus", "fit_rates", "simulate",
-           "team_average_lambdas"]
+__all__ = ["BonusDraw", "MinutesModel", "expected_points", "fit_bonus", "fit_bonus_draw",
+           "fit_rates", "simulate", "simulate_joint", "team_average_lambdas"]

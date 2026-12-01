@@ -92,7 +92,8 @@ src/fpl/
   models/team_strength.py  Poisson on team xG + home adv, ridge toward last-season prior
   models/minutes.py    logistic P(start); shrunk P(60|start), P(sub); live flag adjustment
   models/xpts.py       component xPts + Monte Carlo (simulate: independent players;
-                       simulate_joint: one score per match shared by everyone in it);
+                       simulate_joint: one score per match shared by everyone in it; both
+                       draw saves, yellows and, with a BonusDraw, bonus from the draw's events);
                        fit_rates(train, prior=None) accepts the history prior (xg90/xa90/k90)
   pipeline.py          forecast(): per-fixture and per-GW xPts over the horizon
   optimize/milp.py     HiGHS: squad/XI/captain/transfers, selling prices, bank, FT banking,
@@ -221,9 +222,18 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
 - **Same-match correlation (team range):** xPts, the MILP and every recommendation use **expected** points, which add up whatever the correlation, so starting players on both sides of a match (a hedge) or a keeper and defender of one team (a stack) costs nothing on average. Correlation only changes the spread.
   - `models/xpts.simulate_joint` draws one score per match: each player's goals as in `simulate`, the team's other goals ~ Poisson(max(λ_for − Σ player rates, 0)), assists thinned from team goals, clean sheet = 60+ minutes and the opponent scored 0, goals conceded from the opponent's draw. Each player's mean matches `simulate` (test), and opposite sides come out negatively correlated (GKP v opposing FWD about −0.6, DEF about −0.4).
   - `engine.team_risk` gives every option's first-GW plan (captain and chip included, no auto-subs) its 10–90% range (`p10`, `p90`, plus `p10_independent`/`p90_independent`), `vs_top10k` (expected gain on the top-10k average, Σ EO%/100 × points over players with EO ≥ 1%) and `p_beat_top10k`. All options share the same draws.
-  - **Backtest** (`backtest/team_risk.coverage`, in `model_health` as "Team range"): 300 xPts-weighted XIs per round, no outcomes used. GW4–11, 2,400 teams: coverage 0.72 shared score vs 0.70 independent (target 0.80), CRPS 7.11 vs 7.02. Both ranges are too narrow (bonus, saves and cards enter at their means), and the shared score is not clearly better, so `Gate.risk_ok` is false.
+  - **Saves, cards and bonus are drawn too** (1 Dec 2026). Saves ~ Poisson(`saves90` × minutes fraction) for starters, scoring floor(S/3). Under the Poisson model goals and saves split shots on target independently, so no link to the opponent's goals is needed. A yellow is drawn with probability `e_yellow` per draw. Bonus comes from `BonusDraw` (`fit_bonus_draw`: multinomial logistic regression of 0/1/2/3 on the `fit_bonus` features), sampled from each draw's own goals, assists, clean sheet, saves and DefCon, then rescaled per row (factor clipped to 0.5–2) so its mean equals `pts_bonus`. `Forecast.bonus_draw` carries it; `backtest/xpts.predictions(models=…)` refits it per round. With `bonus=None`, bonus enters at its mean. **Known gap:** the three-bonus-per-match limit is not modelled, so two players in one match can both draw 3.
+  - **Backtest** (`backtest/team_risk.coverage`, in `model_health` as "Team range"): 300 xPts-weighted XIs per round, no outcomes used. GW4–12, 2,700 teams:
+
+    | | Coverage, shared score | Coverage, independent | CRPS, shared score | CRPS, independent |
+    |---|---|---|---|---|
+    | Bonus, saves and cards at their means | 0.72 | 0.70 | 7.10 | 7.01 |
+    | Drawn | **0.80** | 0.78 | 7.08 | 6.95 |
+
+    The target coverage is 0.80. Drawing the three fixed the ranges being too narrow, but the shared score is still worse on CRPS in 7 of 9 rounds. `Gate.risk_ok` is false. The likely cause is the missing bonus cap: shared clean sheets hand both stacked defenders bonus together.
   - **Near-tie note** (`engine.risk_note`, `assumptions.risk_note`): only when `risk_ok`. Among options within `HIT_HURDLE` of the recommendation, it names one with a better chance of beating the top-10k average this week. It never changes the recommendation. Currently off (`assumptions.team_range` says so).
-  - On the GW12 squad the pairings (Raya and Gabriel v Haaland, Van Hecke v Le Fée, Raya + Gabriel) nearly cancel: range 38–69 vs 37–68 independent.
+  - On the GW12 squad the pairings (Raya and Gabriel v Haaland, Van Hecke v Le Fée, Raya + Gabriel) nearly cancel: range 38–69 vs 37–68 independent (before drawing bonus, saves and cards). For GW13, with them drawn, the roll option's range is 33–71.
+  - `engine.captaincy` uses the same draws (with `Forecast.bonus_draw`): for GW13, Haaland's p10–p90 is 2–13 with a 17% chance of 10+.
 
 ## Dashboard, refresh, ledger
 - **Dashboard:** https://claude.ai/artifact/JU1PKMicRTv6Hbn9yng1PP ("HaramBall FPL", private), built on the claude.ai Dashboard type.
@@ -311,7 +321,7 @@ uv run fpl history report             # print COVERAGE.md
 
 ## How to test
 ```bash
-uv run pytest            # offline suite (100 tests); live: uv run pytest -m live
+uv run pytest            # offline suite (103 tests); live: uv run pytest -m live
 FPL_D3=path/to/d3.min.js uv run pytest -m ui   # dashboard page in Chromium (Node playwright + d3@7.9.0)
 uv run ruff check .
 ```

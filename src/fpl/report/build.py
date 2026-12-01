@@ -57,7 +57,8 @@ def model_health(features: pd.DataFrame, tm: pd.DataFrame, rules: GameRules,
     rounds = sorted(features["round"].unique())
     test = [g for g in rounds if g >= 4]
     rows, calib = [], []
-    xp = bt_xpts.predictions(features, tm, rules, test, prior)
+    bonus_models: dict = {}
+    xp = bt_xpts.predictions(features, tm, rules, test, prior, models=bonus_models)
     s = bt_xpts.score(xp).set_index("predictor")
     best_base_mae = min(s.loc["ppm", "mae"], s.loc["last3", "mae"])
     best_base_rho = max(s.loc["ppm", "spearman"], s.loc["last3", "spearman"])
@@ -100,7 +101,7 @@ def model_health(features: pd.DataFrame, tm: pd.DataFrame, rules: GameRules,
             int(len(mp)) if r["model"] == "Minutes" else int(len(tp)))
         r["test_rounds"] = f"GW{min(test)}–{max(test)}" if r["model"] != "Team strength" \
             else f"GW{min(late)}–{max(late)}"
-    risk = bt_risk.coverage(xp, rules)
+    risk = bt_risk.coverage(xp, rules, models=bonus_models)
     rows += team_range_rows(risk)
     return rows, calib, Gate(not reasons, reasons, risk_ok=risk["joint_better"])
 

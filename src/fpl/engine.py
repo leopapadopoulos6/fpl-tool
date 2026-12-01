@@ -189,8 +189,9 @@ def team_risk(fc: Forecast, plans: list, eo: dict[int, float], rules: GameRules,
     els = set(field).union(*mults)
     rows = fc.by_fixture[(fc.by_fixture["event"] == gw)
                          & fc.by_fixture["element"].isin(els)].reset_index(drop=True)
-    joint = simulate_joint(rows, rules, n=n, seed=seed)
-    ind = simulate(rows, rules, n=n, seed=seed)
+    bd = getattr(fc, "bonus_draw", None)
+    joint = simulate_joint(rows, rules, n=n, seed=seed, bonus=bd)
+    ind = simulate(rows, rules, n=n, seed=seed, bonus=bd)
     w_field = rows["element"].map(field).fillna(0.0).to_numpy()
     field_pts = joint @ w_field
     out = []
@@ -232,7 +233,7 @@ def captaincy(fc: Forecast, lineup: list[int], rules: GameRules, n: int = 6000) 
     """Simulated GW points for each starter (DGWs summed): mean and spread for captaincy."""
     g = fc.gws[0]
     rows = fc.by_fixture[(fc.by_fixture["event"] == g) & fc.by_fixture["element"].isin(lineup)]
-    sims = simulate(rows.reset_index(drop=True), rules, n=n)
+    sims = simulate(rows.reset_index(drop=True), rules, n=n, bonus=fc.bonus_draw)
     df = pd.DataFrame(sims, columns=rows["element"].to_numpy())
     per = df.T.groupby(level=0).sum().T  # sum fixtures per player
     out = pd.DataFrame({

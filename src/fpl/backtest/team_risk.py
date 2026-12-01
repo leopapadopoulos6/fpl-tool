@@ -29,7 +29,9 @@ def _crps(sims: np.ndarray, actual: np.ndarray) -> np.ndarray:
 
 
 def coverage(pred: pd.DataFrame, rules: GameRules, teams_per_round: int = 300,
-             n: int = 2000, seed: int = 0) -> dict:
+             n: int = 2000, seed: int = 0, models: dict | None = None) -> dict:
+    """``models``: {round: BonusDraw} (``backtest.xpts.predictions(models=...)``) to draw
+    bonus from each draw's events; without it bonus enters at its expected value."""
     rng = np.random.default_rng(seed)
     res = {"joint": [], "independent": []}
     crps = {"joint": [], "independent": []}
@@ -37,8 +39,9 @@ def coverage(pred: pd.DataFrame, rules: GameRules, teams_per_round: int = 300,
     n_teams = 0
     for g, d in pred.groupby("round"):
         d = d.reset_index(drop=True)
-        sims = {"joint": simulate_joint(d, rules, n=n, seed=seed + int(g)),
-                "independent": simulate(d, rules, n=n, seed=seed + int(g))}
+        bd = (models or {}).get(g)
+        sims = {"joint": simulate_joint(d, rules, n=n, seed=seed + int(g), bonus=bd),
+                "independent": simulate(d, rules, n=n, seed=seed + int(g), bonus=bd)}
         el = d.groupby("element")
         xp = el["xpts"].sum()
         pool = xp[(el["p_start"].max() >= 0.5) & (xp > 0)]

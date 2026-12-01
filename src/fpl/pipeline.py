@@ -19,7 +19,14 @@ from fpl.api.models import Bootstrap, Fixture
 from fpl.data.features import player_form_features, team_congestion
 from fpl.models import minutes as mm
 from fpl.models.team_strength import TeamStrength, fit
-from fpl.models.xpts import expected_points, fit_bonus, fit_rates, team_average_lambdas
+from fpl.models.xpts import (
+    BonusDraw,
+    expected_points,
+    fit_bonus,
+    fit_bonus_draw,
+    fit_rates,
+    team_average_lambdas,
+)
 from fpl.rules import GameRules
 
 TEAM_PARAMS_RIDGE = 100.0
@@ -32,6 +39,7 @@ class Forecast:
     by_gw: pd.DataFrame       # element x event: xpts, p_start, p_appear, fixtures
     team: TeamStrength
     gws: list[int]
+    bonus_draw: BonusDraw | None = None  # bonus given match events, for the simulations
 
 
 def _future_rows(b: Bootstrap, fixtures: list[Fixture], gws: list[int]) -> pd.DataFrame:
@@ -111,7 +119,7 @@ def forecast(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.Dat
                                       names=["element", "event"]).to_frame(index=False)
     by_gw = full.merge(by_gw, on=["element", "event"], how="left").fillna(
         {"xpts": 0.0, "p_start": 0.0, "p_appear": 0.0, "fixtures": 0})
-    return Forecast(xp, by_gw, team, gws)
+    return Forecast(xp, by_gw, team, gws, fit_bonus_draw(pm))
 
 
 def _params():

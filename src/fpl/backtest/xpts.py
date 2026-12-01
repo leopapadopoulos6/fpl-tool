@@ -17,7 +17,13 @@ from scipy.stats import spearmanr
 
 from fpl.models import minutes as mm
 from fpl.models.team_strength import TeamStrengthParams, fit
-from fpl.models.xpts import expected_points, fit_bonus, fit_rates, team_average_lambdas
+from fpl.models.xpts import (
+    expected_points,
+    fit_bonus,
+    fit_bonus_draw,
+    fit_rates,
+    team_average_lambdas,
+)
 from fpl.rules import DEFCON_THRESHOLD, GameRules
 
 TEAM_PARAMS = TeamStrengthParams(ridge=100.0)
@@ -25,9 +31,10 @@ TEAM_PARAMS = TeamStrengthParams(ridge=100.0)
 
 def predictions(features: pd.DataFrame, team_matches: pd.DataFrame, rules: GameRules,
                 test_rounds: list[int], prior: dict | None = None,
-                rate_prior_fn=None) -> pd.DataFrame:
+                rate_prior_fn=None, models: dict | None = None) -> pd.DataFrame:
     """``rate_prior_fn(as_of) -> DataFrame`` (by element: xg90, xa90, k90) supplies the
-    history-based player prior as of each round (no lookahead)."""
+    history-based player prior as of each round (no lookahead). ``models``, if given, is
+    filled with {round: BonusDraw} fitted on earlier rounds, for the simulation backtests."""
     f = features.sort_values(["element", "kickoff", "fixture"]).copy()
     gp = f.groupby("element")["total_points"]
     f["ppm"] = gp.transform(lambda s: s.shift(1).expanding().mean())
@@ -46,6 +53,8 @@ def predictions(features: pd.DataFrame, team_matches: pd.DataFrame, rules: GameR
         xp = expected_points(test, mins, fit_rates(tr, rp), team,
                              team_average_lambdas(team, tm_tr), fit_bonus(tr), rules)
         xp["round"] = g
+        if models is not None:
+            models[g] = fit_bonus_draw(tr)
         xp["actual"] = test["total_points"].to_numpy()
         xp["ppm"] = test["ppm"].fillna(0).to_numpy()
         xp["last3"] = test["last3"].fillna(0).to_numpy()

@@ -142,7 +142,8 @@ uv run fpl history build      # rebuild data/history/*.parquet (~1 min) if code 
 - **Answer:** expected points add up whatever the correlation, so picks are unaffected; correlation only changes the spread.
 - **Built:** `simulate_joint` (one score per match), `engine.team_risk` (range and top-10k gain per option), a backtest in `model_health`, popup lines and wide-screen columns. Details: CLAUDE.md, Engine design, "Same-match correlation".
 - **Result:** the shared score covers team totals slightly better (0.72 vs 0.70, target 0.80) but scores slightly worse on CRPS (7.11 vs 7.02), so the near-tie note stays off.
-- **Next:** both ranges are too narrow. Simulating bonus (BPS ranks within a match), saves and cards should widen them; re-run the gate after.
+- **1 Dec: bonus, saves and cards now drawn.** Coverage is 0.80 for the shared score vs 0.78 independent, on target. CRPS is still 7.08 vs 6.95 (worse in 7 of 9 rounds), so the note stays off.
+- **Next:** model the three-bonus-per-match limit, by ranking simulated BPS within each match (needs every player of the match in the rows). Then re-run the gate.
 
 ## 4. In progress: exactly where it stopped
 1. **History-prior adoption gate.**

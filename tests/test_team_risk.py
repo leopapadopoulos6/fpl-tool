@@ -85,6 +85,10 @@ def test_coverage_backtest_reports_both_methods(rules):
         d["actual"] = rng.poisson(d["xpts"].clip(lower=0.1))
         rounds.append(d)
     out = coverage(pd.concat(rounds, ignore_index=True), rules, teams_per_round=40, n=500)
+    from tests.test_xpts import _bonus_model
+    drawn = coverage(pd.concat(rounds, ignore_index=True), rules, teams_per_round=40, n=500,
+                     models={4: _bonus_model(), 5: _bonus_model()})
+    assert drawn["sd_joint"] > out["sd_joint"]
     assert out["teams"] == 80 and out["rounds"] == "GW4–5"
     for k in ("joint", "independent"):
         assert 0 <= out[f"coverage_{k}"] <= 1 and out[f"crps_{k}"] > 0
