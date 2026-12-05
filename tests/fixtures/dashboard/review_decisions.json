@@ -5,7 +5,7 @@
   "option": "Yours",
   "detail": "No transfers",
   "points": 59.0,
-  "running": null,
+  "running": 0.0,
   "verdict": ""
  },
  {
@@ -23,7 +23,7 @@
   "option": "Recommended",
   "detail": "N.Jackson → Barry · model's XI",
   "points": 69.0,
-  "running": null,
+  "running": 5.0,
   "verdict": "better than yours"
  },
  {
@@ -32,7 +32,7 @@
   "option": "Option 3",
   "detail": "Schade → Mbeumo · model's XI",
   "points": 65.0,
-  "running": null,
+  "running": -4.0,
   "verdict": "better than yours"
  },
  {
@@ -41,7 +41,7 @@
   "option": "Option 4",
   "detail": "N.Jackson → Barry, Belloumi → Mbeumo (−4) · model's XI",
   "points": 66.0,
-  "running": null,
+  "running": -1.0,
   "verdict": "better than yours"
  },
  {
@@ -50,7 +50,7 @@
   "option": "Option 5",
   "detail": "N.Jackson → Barry, Belloumi → E.Le Fée (−4) · model's XI",
   "points": 75.0,
-  "running": null,
+  "running": 10.0,
   "verdict": "better than yours"
  },
  {
@@ -124,5 +124,266 @@
   "points": 8.0,
   "running": null,
   "verdict": ""
+ },
+ {
+  "gw": 11,
+  "decision": "Transfers",
+  "option": "Yours",
+  "detail": "Belloumi → E.Le Fée, Diop → Van Hecke",
+  "points": 44.0,
+  "running": 6.0,
+  "verdict": ""
+ },
+ {
+  "gw": 11,
+  "decision": "Transfers",
+  "option": "Roll",
+  "detail": "No transfers · model's XI",
+  "points": 37.0,
+  "running": null,
+  "verdict": "worse than yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Transfers",
+  "option": "Option 2",
+  "detail": "Belloumi → E.Le Fée · model's XI",
+  "points": 39.0,
+  "running": -6.0,
+  "verdict": "worse than yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Transfers",
+  "option": "Option 3",
+  "detail": "Diop → Van Hecke · model's XI",
+  "points": 42.0,
+  "running": 12.0,
+  "verdict": "worse than yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Transfers",
+  "option": "Recommended",
+  "detail": "Diop → Van Hecke, Belloumi → E.Le Fée · model's XI",
+  "points": 44.0,
+  "running": 6.0,
+  "verdict": "same as yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Transfers",
+  "option": "Option 5",
+  "detail": "N.Jackson → Barry, Belloumi → E.Le Fée · model's XI",
+  "points": 39.0,
+  "running": -6.0,
+  "verdict": "worse than yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Captain",
+  "option": "Yours",
+  "detail": "Haaland",
+  "points": 2.0,
+  "running": null,
+  "verdict": ""
+ },
+ {
+  "gw": 11,
+  "decision": "Captain",
+  "option": "Engine",
+  "detail": "Haaland",
+  "points": 2.0,
+  "running": null,
+  "verdict": "same as yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Captain",
+  "option": "Top-10k template",
+  "detail": "Haaland",
+  "points": 2.0,
+  "running": null,
+  "verdict": "same as yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Captain",
+  "option": "Best in your XI",
+  "detail": "Calvert-Lewin",
+  "points": 9.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Starting XI",
+  "option": "Yours",
+  "detail": "11 players, autosubs: none",
+  "points": 44.0,
+  "running": null,
+  "verdict": ""
+ },
+ {
+  "gw": 11,
+  "decision": "Starting XI",
+  "option": "Model's XI for your 15",
+  "detail": "same XI as yours, captain Haaland",
+  "points": 44.0,
+  "running": null,
+  "verdict": "same as yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Starting XI",
+  "option": "Best possible",
+  "detail": "hindsight: starts Bogle instead of De Cuyper, captain Calvert-Lewin",
+  "points": 54.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 11,
+  "decision": "Bench",
+  "option": "Points on bench",
+  "detail": "Dubravka 0, Schade 1, Calafiori 1, Bogle 4",
+  "points": 6.0,
+  "running": null,
+  "verdict": ""
+ },
+ {
+  "gw": 12,
+  "decision": "Transfers",
+  "option": "Yours",
+  "detail": "Dubravka → Verbruggen",
+  "points": 50.0,
+  "running": null,
+  "verdict": ""
+ },
+ {
+  "gw": 12,
+  "decision": "Transfers",
+  "option": "Roll",
+  "detail": "No transfers · model's XI",
+  "points": 55.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Transfers",
+  "option": "Recommended",
+  "detail": "Dubravka → Verbruggen · model's XI",
+  "points": 55.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Transfers",
+  "option": "Option 3",
+  "detail": "Dubravka → Tzolakis · model's XI",
+  "points": 55.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Transfers",
+  "option": "Option 4",
+  "detail": "Schade → Verbruggen, Dubravka → Rudoni (−4) · model's XI",
+  "points": 51.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Transfers",
+  "option": "Option 5",
+  "detail": "Schade → Rudoni, Dubravka → Tzolakis (−4) · model's XI",
+  "points": 51.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Captain",
+  "option": "Yours",
+  "detail": "Calvert-Lewin",
+  "points": 7.0,
+  "running": null,
+  "verdict": ""
+ },
+ {
+  "gw": 12,
+  "decision": "Captain",
+  "option": "Engine",
+  "detail": "Calvert-Lewin",
+  "points": 7.0,
+  "running": null,
+  "verdict": "same as yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Captain",
+  "option": "Top-10k template",
+  "detail": "Haaland",
+  "points": 9.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Captain",
+  "option": "Best in your XI",
+  "detail": "Tavernier",
+  "points": 10.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Starting XI",
+  "option": "Yours",
+  "detail": "11 players, autosubs: none",
+  "points": 50.0,
+  "running": null,
+  "verdict": ""
+ },
+ {
+  "gw": 12,
+  "decision": "Starting XI",
+  "option": "Model's XI for your 15",
+  "detail": "starts Van Hecke instead of N.Jackson, captain Calvert-Lewin",
+  "points": 55.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Starting XI",
+  "option": "Best possible",
+  "detail": "hindsight: starts Van Hecke, Schade instead of Gabriel, E.Le Fée, captain Tavernier",
+  "points": 64.0,
+  "running": null,
+  "verdict": "better than yours"
+ },
+ {
+  "gw": 12,
+  "decision": "Bench",
+  "option": "Points on bench",
+  "detail": "Raya 2, Van Hecke 7, Calafiori 0, Schade 6",
+  "points": 15.0,
+  "running": null,
+  "verdict": ""
+ },
+ {
+  "gw": 12,
+  "decision": "Chip",
+  "option": "Planner: play Wildcard now",
+  "detail": "not played; forecast gain 7.56",
+  "points": null,
+  "running": null,
+  "verdict": "not followed"
  }
 ]

@@ -64,8 +64,8 @@ async function checkLayout(page, label) {
         const sq = window.__dash.data.squad;
         const xi = sq.filter((r) => r.role === 'Starting');
         const count = (p) => xi.filter((r) => r.pos === p).length;
-        const rows = [...document.querySelectorAll('.hb-pitch .hb-prow')].map((r) => r.children.length);
-        const bench = [...document.querySelectorAll('.hb-benchrow .hb-pcard')].map((c) => c.dataset.player);
+        const rows = [...document.querySelectorAll('#squad .hb-pitch .hb-prow')].map((r) => r.children.length);
+        const bench = [...document.querySelectorAll('#squad .hb-benchrow .hb-pcard')].map((c) => c.dataset.player);
         const benchWant = sq.filter((r) => r.role.startsWith('Bench')).sort((a, b) => a.slot - b.slot).map((r) => String(r.element));
         return { rows, want: ['GKP', 'DEF', 'MID', 'FWD'].map(count), bench, benchWant,
                  label: document.querySelector('[data-draw=formation-shape]').textContent };
@@ -73,7 +73,7 @@ async function checkLayout(page, label) {
       assert.deepStrictEqual(shape.rows, shape.want, `${tag}: pitch rows`);
       assert.deepStrictEqual(shape.bench, shape.benchWant, `${tag}: bench order`);
       assert.strictEqual(shape.label, shape.want.slice(1).join('-'));
-      const badges = await page.evaluate(() => [...document.querySelectorAll('.hb-pitch .hb-pc-badge')].map((b) => b.textContent).sort().join(''));
+      const badges = await page.evaluate(() => [...document.querySelectorAll('#squad .hb-pitch .hb-pc-badge')].map((b) => b.textContent).sort().join(''));
       assert.strictEqual(badges, 'CV', `${tag}: captain and vice badges`);
       await checkLayout(page, tag);
 
@@ -109,7 +109,7 @@ async function checkLayout(page, label) {
 
       // --- detail panel: same values from a pitch card and from a list row
       const el = await page.evaluate(() => window.__dash.data.squad.find((r) => r.role === 'Starting' && r.armband === 'Captain').element);
-      await page.click(`.hb-pitch [data-player="${el}"]`);
+      await page.click(`#squad .hb-pitch [data-player="${el}"]`);
       await page.waitForTimeout(200);
       const fromCard = await page.evaluate(() => ({ hidden: document.getElementById('player-detail').hidden,
         name: document.querySelector('[data-draw=detail-name]').textContent,
@@ -145,9 +145,9 @@ async function checkLayout(page, label) {
       await page.waitForTimeout(150);
       const eng = await page.evaluate(() => {
         const lu = window.__dash.data.lineup;
-        const onPitch = [...document.querySelectorAll('.hb-pitch [data-player], .hb-benchrow [data-player]')].map((c) => c.dataset.player);
+        const onPitch = [...document.querySelectorAll('#squad .hb-pitch [data-player], #squad .hb-benchrow [data-player]')].map((c) => c.dataset.player);
         return { same: JSON.stringify(onPitch.sort()) === JSON.stringify(lu.map((r) => String(r.element)).sort()),
-                 cap: document.querySelector('.hb-pitch .hb-pc-badge')?.closest('[data-player]').dataset.player,
+                 cap: document.querySelector('#squad .hb-pitch .hb-pc-badge')?.closest('[data-player]').dataset.player,
                  wantCap: String(lu.find((r) => r.armband === 'Captain').element) };
       });
       assert.ok(eng.same, `${tag}: engine pitch shows the engine's 15`);
@@ -210,12 +210,14 @@ async function checkLayout(page, label) {
         const t = document.querySelector('#transfers table[data-source=decision]');
         const cols = [...t.querySelectorAll('thead th[data-risk-col]')];
         const first = t.querySelector('tbody tr');
-        return { note: !note.hidden && note.textContent.includes('Near-tie'),
+        const a = (window.__dash.data.assumptions || [])[0] || {};
+        // the near-tie note shows exactly when the data carries one (off while the team-range gate fails)
+        return { note: a.risk_note ? !note.hidden && note.textContent === a.risk_note : note.hidden,
                  cols: cols.length === 2 && cols.every((c) => !c.hidden),
                  colsShown: cols.map((c) => getComputedStyle(c).display !== 'none'),
                  cells: first.cells.length, heads: t.querySelectorAll('thead th').length };
       });
-      assert.ok(risk.note && risk.cols, `${tag}: near-tie note and range columns ${JSON.stringify(risk)}`);
+      assert.ok(risk.note && risk.cols, `${tag}: near-tie note follows the data; range columns ${JSON.stringify(risk)}`);
       assert.strictEqual(risk.cells, risk.heads, `${tag}: options table cells line up with headers`);
       // the lede button opens the recommended option, which is the Squad section's Engine's pick
       await page.click('#transfers [data-option-xi="rec"]');
@@ -259,7 +261,7 @@ async function checkLayout(page, label) {
         return { shown: !sec.hidden, rows: [...sec.querySelectorAll('.hb-pitch .hb-prow')].map((x) => x.children.length),
                  want: ['GKP', 'DEF', 'MID', 'FWD'].map(count), bench: sec.querySelectorAll('.hb-benchrow .hb-pcard').length,
                  shape: sec.querySelector('[data-draw=wc-shape]').textContent,
-                 news: [...sec.querySelectorAll('.hb-pcard')].filter((c) => /\bNew\b/.test(c.textContent)).length,
+                 news: [...sec.querySelectorAll('.hb-pc-tag')].filter((t) => t.textContent === 'New').length,
                  wantNew: sq.filter((x) => x.kept === 'New').length, tableRows: sec.querySelectorAll('[data-draw=wc-table] tr').length,
                  planRows: sec.querySelectorAll('[data-draw=wc-plan] tr').length, planWant: (window.__dash.data.wildcard_plan || []).length,
                  gw: sec.querySelector('[data-draw=wc-gw]').textContent, wantGw: String(window.__dash.data.wildcard_summary[0].wc_gw),
@@ -323,8 +325,8 @@ async function checkLayout(page, label) {
       window.__dash.setData('squad', bare);
     });
     await page.waitForTimeout(150);
-    const r = await page.evaluate(() => ({ cards: document.querySelectorAll('.hb-pitch .hb-pcard').length,
-      bench: document.querySelectorAll('.hb-benchrow .hb-pcard').length, diff: document.getElementById('engine-diff').hidden,
+    const r = await page.evaluate(() => ({ cards: document.querySelectorAll('#squad .hb-pitch .hb-pcard').length,
+      bench: document.querySelectorAll('#squad .hb-benchrow .hb-pcard').length, diff: document.getElementById('engine-diff').hidden,
       toggle: document.querySelector('[data-squad-pick]').closest('[data-engine-only]').hidden,
       navTransfers: document.querySelector('.hb-nav a[href="#transfers"]').hidden,
       xi: [...document.querySelectorAll('[data-xi-only]')].every((e) => e.hidden), errors: window.__dash.errors }));

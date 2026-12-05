@@ -75,5 +75,19 @@
   "transfers": 2,
   "hit_points": 0,
   "chip": ""
+ },
+ {
+  "gw": 12,
+  "ft_available": 1,
+  "transfers": 1,
+  "hit_points": 0,
+  "chip": ""
+ },
+ {
+  "gw": 13,
+  "ft_available": 1,
+  "transfers": 1,
+  "hit_points": 0,
+  "chip": ""
  }
 ]

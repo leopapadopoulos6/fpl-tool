@@ -2,19 +2,19 @@
  {
   "team": "HaramBall",
   "entry_id": 1020085,
-  "overall_rank": 216475,
-  "last_gw": 11,
-  "last_gw_points": 44,
-  "total_points": 722,
-  "next_gw": 12,
-  "deadline_utc": "2026-11-27T18:30:00Z",
-  "bank_m": 2.1,
+  "overall_rank": 263296,
+  "last_gw": 13,
+  "last_gw_points": 50,
+  "total_points": 822,
+  "next_gw": 14,
+  "deadline_utc": "2026-12-05T11:00:00Z",
+  "bank_m": 0.9,
   "free_transfers": 1,
   "transfers_made_next_gw": 0,
-  "selling_value_m": 101.4,
-  "market_value_m": 104.0,
+  "selling_value_m": 101.5,
+  "market_value_m": 104.4,
   "hit_points_season": 4,
   "hits_taken": 1,
-  "as_of_utc": "2026-11-23T18:38:51.985015Z"
+  "as_of_utc": "2026-12-05T05:27:44.413215Z"
  }
 ]

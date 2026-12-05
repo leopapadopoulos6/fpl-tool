@@ -1,110 +1,110 @@
 [
  {
   "model": "xPts",
-  "predicted": 0.48,
-  "actual": 0.38,
-  "n": 428
+  "predicted": 0.36,
+  "actual": 0.13,
+  "n": 549
  },
  {
   "model": "xPts",
-  "predicted": 0.71,
-  "actual": 0.82,
-  "n": 428
+  "predicted": 0.64,
+  "actual": 0.6,
+  "n": 548
  },
  {
   "model": "xPts",
-  "predicted": 0.97,
-  "actual": 0.83,
-  "n": 427
+  "predicted": 0.95,
+  "actual": 1.09,
+  "n": 548
  },
  {
   "model": "xPts",
-  "predicted": 1.46,
-  "actual": 1.65,
-  "n": 428
+  "predicted": 1.48,
+  "actual": 1.66,
+  "n": 548
  },
  {
   "model": "xPts",
-  "predicted": 2.34,
-  "actual": 2.5,
-  "n": 428
+  "predicted": 2.26,
+  "actual": 2.41,
+  "n": 548
  },
  {
   "model": "xPts",
-  "predicted": 2.9,
-  "actual": 3.07,
-  "n": 427
+  "predicted": 2.83,
+  "actual": 3.1,
+  "n": 548
  },
  {
   "model": "xPts",
-  "predicted": 3.32,
-  "actual": 3.39,
-  "n": 428
+  "predicted": 3.27,
+  "actual": 3.35,
+  "n": 548
  },
  {
   "model": "xPts",
-  "predicted": 4.06,
-  "actual": 4.02,
-  "n": 428
+  "predicted": 4.0,
+  "actual": 4.11,
+  "n": 549
  },
  {
   "model": "Start probability",
-  "predicted": 0.074,
-  "actual": 0.076,
-  "n": 790
+  "predicted": 0.048,
+  "actual": 0.034,
+  "n": 1082
  },
  {
   "model": "Start probability",
-  "predicted": 0.141,
-  "actual": 0.147,
-  "n": 516
+  "predicted": 0.142,
+  "actual": 0.156,
+  "n": 526
  },
  {
   "model": "Start probability",
-  "predicted": 0.249,
-  "actual": 0.298,
-  "n": 205
+  "predicted": 0.245,
+  "actual": 0.331,
+  "n": 281
  },
  {
   "model": "Start probability",
-  "predicted": 0.347,
-  "actual": 0.356,
-  "n": 104
+  "predicted": 0.35,
+  "actual": 0.406,
+  "n": 170
  },
  {
   "model": "Start probability",
-  "predicted": 0.453,
-  "actual": 0.456,
-  "n": 90
+  "predicted": 0.448,
+  "actual": 0.42,
+  "n": 162
  },
  {
   "model": "Start probability",
-  "predicted": 0.549,
-  "actual": 0.585,
-  "n": 106
+  "predicted": 0.552,
+  "actual": 0.546,
+  "n": 152
  },
  {
   "model": "Start probability",
-  "predicted": 0.652,
-  "actual": 0.613,
-  "n": 119
+  "predicted": 0.651,
+  "actual": 0.66,
+  "n": 197
  },
  {
   "model": "Start probability",
-  "predicted": 0.755,
-  "actual": 0.758,
-  "n": 178
+  "predicted": 0.754,
+  "actual": 0.76,
+  "n": 263
  },
  {
   "model": "Start probability",
-  "predicted": 0.86,
-  "actual": 0.856,
-  "n": 404
+  "predicted": 0.858,
+  "actual": 0.865,
+  "n": 525
  },
  {
   "model": "Start probability",
   "predicted": 0.934,
-  "actual": 0.915,
-  "n": 910
+  "actual": 0.943,
+  "n": 1028
  }
 ]
