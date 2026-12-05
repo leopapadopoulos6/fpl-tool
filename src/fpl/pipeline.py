@@ -105,13 +105,19 @@ def _asof_features(pm: pd.DataFrame, b: Bootstrap, tm: pd.DataFrame | None = Non
 
 def forecast(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFrame,
              rules: GameRules, prior: dict | None, horizon: int = 6,
-             start_gw: int | None = None, minutes_data=None) -> Forecast:
-    """``minutes_data``: ``data.minutes_data.MinutesData`` for the v2 minutes model."""
+             start_gw: int | None = None, minutes_data=None,
+             boot: np.random.Generator | None = None) -> Forecast:
+    """``minutes_data``: ``data.minutes_data.MinutesData`` for the v2 minutes model.
+    ``boot``: a re-run under model uncertainty. Player rates and bonus are refitted on each
+    player's matches resampled with replacement, team strength on each team's matches
+    resampled; the minutes model and flags are unchanged."""
     nxt = start_gw or next(e.id for e in b.events if e.is_next)
     gws = [g for g in range(nxt, nxt + horizon) if g <= 38]
 
-    team = fit(tm, _params(), prior=prior)
-    team_avg = team_average_lambdas(team, tm)
+    pm_r, tm_r = (pm, tm) if boot is None else (_resample(pm, "element", boot),
+                                                 _resample(tm, "team", boot))
+    team = fit(tm_r, _params(), prior=prior)
+    team_avg = team_average_lambdas(team, tm_r)
     v2 = minutes_data is not None
     if v2:
         fl = minutes_data.flags
@@ -123,7 +129,7 @@ def forecast(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.Dat
         feats = _asof_features(pm, b)
         hist_feats = player_form_features(pm)
         minutes_model = mm.fit(hist_feats)
-    rates, bonus = fit_rates(pm), fit_bonus(pm)
+    rates, bonus = fit_rates(pm_r), fit_bonus(pm_r)
 
     rows = _future_rows(b, fixtures, gws)
     # rest days per future fixture (league fixtures only)
@@ -168,6 +174,13 @@ def forecast(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.Dat
     by_gw = full.merge(by_gw, on=["element", "event"], how="left").fillna(
         {"xpts": 0.0, "p_start": 0.0, "p_appear": 0.0, "fixtures": 0})
     return Forecast(xp, by_gw, team, gws, fit_bonus_draw(pm), minutes_v2=v2)
+
+
+def _resample(df: pd.DataFrame, key: str, rng: np.random.Generator) -> pd.DataFrame:
+    """Each ``key`` group's rows drawn with replacement (same count), for bootstrap runs."""
+    idx = df.groupby(key).indices
+    take = np.concatenate([rng.choice(v, size=len(v), replace=True) for v in idx.values()])
+    return df.iloc[np.sort(take)].reset_index(drop=True)
 
 
 def _params():

@@ -58,6 +58,8 @@ class OptInput:
     # no-good cuts on first-GW moves: each (buys, sells) pair may not be repeated exactly
     exclude_first_gw_moves: list[tuple[frozenset[int], frozenset[int]]] = field(
         default_factory=list)
+    # no-good cuts on whole squads: each (gw, 15 elements) may not be the squad in that GW
+    exclude_squads: list[tuple[int, frozenset[int]]] = field(default_factory=list)
 
 
 @dataclass
@@ -254,6 +256,9 @@ def solve(inp: OptInput) -> Plan:
         h.addConstr(h.qsum(buy[p, first] for p in ins if p in P)
                     + h.qsum(sell[p, first] for p in outs if p in P)
                     <= len(ins) + len(outs) - 1)
+    for gw, squad in inp.exclude_squads:
+        if gw in T:
+            h.addConstr(h.qsum(x[p, gw] for p in squad if p in P) <= len(squad) - 1)
     obj = obj + s.ft_value * ft[len(T)]
     h.maximize(obj)
     status = str(h.getModelStatus()).split(".")[-1]

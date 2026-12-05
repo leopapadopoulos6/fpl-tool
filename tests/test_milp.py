@@ -239,3 +239,12 @@ def test_bench_boost_week_wants_a_playing_second_keeper(R):
     assert 2 in {o for g in bb.gws for o in g.sells}
     # the playing second keeper is worth his full 3.0 in the Bench Boost week
     assert bb.objective - no_gk.objective == pytest.approx(3.0, abs=1e-6)
+
+
+def test_exclude_squads_gives_the_next_best_squad(R):
+    pl, xp = toy([cand(100, xp=10.0), cand(101, xp=9.0)])
+    best = run(pl, xp, rules=R).gws[0]
+    sq = frozenset(best.lineup + best.bench)
+    assert 100 in sq
+    nxt = run(pl, xp, rules=R, exclude_squads=[(1, sq)]).gws[0]
+    assert frozenset(nxt.lineup + nxt.bench) != sq and 101 in nxt.lineup + nxt.bench

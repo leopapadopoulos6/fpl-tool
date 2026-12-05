@@ -110,6 +110,8 @@
   .hb-ha { font-size: 9px; opacity: .8; }
   .hb-pc-xp { font-family: var(--font-anthropic-serif); font-size: 1.15rem; line-height: 1.1; }
   .hb-pc-tag { font-size: 10px; line-height: 1.2; color: var(--color-warn); font-weight: var(--cds-font-weight-medium); }
+  .hb-pc-stab { font-size: 10px; line-height: 1.2; color: var(--color-text-secondary); }
+  .hb-pc-stab.is-toss { color: var(--color-warn); }
   .hb-pc-badge { position: absolute; top: -6px; right: -4px; min-width: 1.1rem; height: 1.1rem; display: grid; place-items: center; border-radius: 50%; font-size: 10px; font-weight: var(--cds-font-weight-medium); color: var(--color-bg); background: var(--color-fg); }
   .hb-pc-flag { position: absolute; top: -6px; left: -4px; min-width: 1.1rem; height: 1.1rem; padding: 0 3px; display: grid; place-items: center; border-radius: 999px; font-size: 10px; font-weight: var(--cds-font-weight-medium); color: var(--color-bg); background: var(--color-warn); }
   .hb-pc-flag.bad { background: var(--color-bad); }
@@ -346,11 +348,17 @@
       £<span data-draw="wc-bank" data-source="wildcard_summary" data-field="bank_after_m" data-row="0">—</span>m left in the bank.</p>
     <p class="hb-note"><b>Sold:</b> <span data-draw="wc-sold" data-source="wildcard_summary" data-field="sold" data-row="0">—</span>.
       <b>Kept:</b> <span data-draw="wc-kept" data-source="wildcard_summary" data-field="kept" data-row="0">—</span>.</p>
+    <div class="hb-diffbox" data-wc-robust hidden>
+      <p><b>How firm is this squad?</b> The model was re-run <b data-draw="wc-runs" data-source="wildcard_summary" data-field="runs" data-row="0">—</b> times, each on a resampled history of every player's and team's matches.
+        The Wildcard this week beat GW<span data-draw="wc-later" data-source="wildcard_summary" data-field="later_gw" data-row="0">—</span> in <b data-draw="wc-beats" data-source="wildcard_summary" data-field="beats_later" data-row="0">—</b> runs.</p>
+      <p><b>Core</b> (picked in 80%+ of runs): <span data-draw="wc-core" data-source="wildcard_summary" data-field="core" data-row="0">—</span>.</p>
+      <p><b>Toss-ups</b> (under 50%): <span data-draw="wc-toss" data-source="wildcard_summary" data-field="tossups" data-row="0">—</span>. Swapping these for the close alternatives below costs little or nothing.</p>
+    </div>
     <h3>Starting eleven <span data-draw="wc-shape" data-source="wildcard_squad">—</span></h3>
     <div class="hb-pitch" data-draw="wc-pitch" data-source="wildcard_squad" role="group" aria-label="Wildcard starting eleven">—</div>
     <h3>Bench, in auto-sub order</h3>
     <div class="hb-benchrow" data-draw="wc-bench" data-source="wildcard_squad" role="group" aria-label="Wildcard bench">—</div>
-    <p class="hb-note">Big number: expected points in the Wildcard gameweek. "New" marks a player you would buy; the rest you already own. The squad is the chip plan's own: it already allows for the Triple Captain and Bench Boost weeks below, and for the players you avoid (see the assumptions).</p>
+    <p class="hb-note">Big number: expected points in the Wildcard gameweek. "New" marks a player you would buy; the rest you already own. Core (picked in 80%+ of re-runs), Likely (50–80%) or Toss-up (under 50%); the exact share is in the table. The squad is the chip plan's own: it already allows for the Triple Captain and Bench Boost weeks below, and for the players you avoid (see the assumptions).</p>
     <div class="hb-scroll">
       <table data-source="wildcard_squad" data-row-key="element" aria-label="Wildcard squad">
         <thead><tr>
@@ -362,10 +370,26 @@
           <th data-field="price_m" class="num">£m</th>
           <th data-field="next6_xpts" class="num">Next 6 xPts</th>
           <th data-field="p_start" class="num">Start chance</th>
+          <th data-field="pick_rate" class="num">Picked in</th>
           <th data-field="eo_top10k" class="num wide-only">Top-10k EO %</th>
         </tr></thead>
         <tbody data-draw="wc-table"></tbody>
       </table>
+    </div>
+    <div data-wc-alts hidden>
+      <h3>Close alternatives</h3>
+      <p class="hb-note">The next-best Wildcard squads and what each costs in expected points over the plan (to GW23) against the squad above. Percentages: how often the re-runs picked that player. Anything under about one point is a coin-flip: pick on your own judgement.</p>
+      <div class="hb-scroll">
+        <table data-source="wildcard_alternatives" data-row-key="rank" aria-label="Close alternative Wildcard squads">
+          <thead><tr>
+            <th data-field="rank" class="num">#</th>
+            <th data-field="cost" class="num">Cost</th>
+            <th data-field="out">Instead of</th>
+            <th data-field="in">Take</th>
+          </tr></thead>
+          <tbody data-draw="wc-alts"></tbody>
+        </table>
+      </div>
     </div>
     <h3>After the Wildcard</h3>
     <p class="hb-note">The chip plan from the Wildcard on, week by week. Later moves are provisional and re-solved every day.</p>
@@ -843,6 +867,8 @@
     document.querySelectorAll('[data-wc-section]').forEach((s) => { s.hidden = missing || !w; });
     document.querySelectorAll('.hb-nav a[href="#wildcard"]').forEach((a) => { a.hidden = missing || !w; });
     document.querySelectorAll('[data-wc-now]').forEach((e) => { e.hidden = !(w && w.now === 'Yes'); });
+    document.querySelectorAll('[data-wc-robust]').forEach((e) => { e.hidden = !(w && w.runs > 0); });
+    document.querySelectorAll('[data-wc-alts]').forEach((e) => { e.hidden = !rowsOf('wildcard_alternatives').length; });
   });
 
   const fieldWhere = (id, key, val, field, fmt) => (el) => {
@@ -999,9 +1025,26 @@
       td(tr, f1(r.price_m), 'num');
       td(tr, f1(r.next6_xpts), 'num');
       td(tr, pc0(r.p_start), 'num ' + (r.p_start < 0.6 ? 'warn' : ''));
+      td(tr, r.pick_rate == null ? '—' : pc0(r.pick_rate), 'num ' + (r.pick_rate != null && r.pick_rate < 0.5 ? 'warn' : ''));
       td(tr, f1(r.eo_top10k), 'num wide-only');
     }
   });
+  dash.draw('wc-alts', (tbody) => {
+    tbody.replaceChildren();
+    for (const r of rowsOf('wildcard_alternatives')) {
+      const tr = tbody.insertRow();
+      tr.dataset.key = String(r.rank);
+      td(tr, String(r.rank), 'num');
+      td(tr, '−' + f1(r.cost), 'num nowrap');
+      td(tr, r.out, 'muted');
+      td(tr, r.in);
+    }
+  });
+  dash.draw('wc-runs', firstField('wildcard_summary', 'runs'));
+  dash.draw('wc-later', firstField('wildcard_summary', 'later_gw'));
+  dash.draw('wc-beats', firstField('wildcard_summary', 'beats_later'));
+  dash.draw('wc-core', firstField('wildcard_summary', 'core'));
+  dash.draw('wc-toss', firstField('wildcard_summary', 'tossups'));
   dash.draw('wc-plan', (tbody) => {
     tbody.replaceChildren();
     for (const r of rowsOf('wildcard_plan')) {
@@ -1305,7 +1348,8 @@
     const x = r[c.xField];
     b.append(mark(span('hb-pc-xp', x == null ? '—' : n1(x)), c.xField));
     if (c.tag) b.append(span('hb-pc-tag', c.tag));
-    const parts = [r.player, r.team, r.armband, av && av !== 'Available' ? av : '', opps.join(' and ') + (r.next_diff ? `, rating ${r.next_diff}` : ''), x == null ? '' : `${n1(x)} expected points`, c.tag];
+    if (c.stab) b.append(span('hb-pc-stab' + (c.stab.startsWith('Toss') ? ' is-toss' : ''), c.stab));
+    const parts = [r.player, r.team, r.armband, av && av !== 'Available' ? av : '', opps.join(' and ') + (r.next_diff ? `, rating ${r.next_diff}` : ''), x == null ? '' : `${n1(x)} expected points`, c.tag, c.stab ? `${c.stab}, picked in ${Math.round((r.pick_rate || 0) * 100)}% of re-runs` : ''];
     b.setAttribute('aria-label', parts.filter(Boolean).join(', '));
     return b;
   };
@@ -1484,7 +1528,8 @@
   // ---- Wildcard squad pitch (static cards, same renderer as the option popup)
   const wcCards = () => { const d = dash.data('wildcard_squad'); return (d.status === 'ok' ? d.data : [])
     .map((r) => ({ row: r, src: 'wildcard_squad', start: isStart(r.role), xField: 'xpts', static: true,
-      where: 'element=' + r.element, tag: r.kept === 'New' ? 'New' : '' })); };
+      where: 'element=' + r.element, tag: r.kept === 'New' ? 'New' : '',
+      stab: r.pick_rate == null ? '' : r.stability })); };
   dash.draw('wc-pitch', (el) => {
     el.replaceChildren();
     const xi = wcCards().filter((c) => c.start);

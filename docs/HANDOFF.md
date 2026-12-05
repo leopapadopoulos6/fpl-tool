@@ -172,6 +172,26 @@ uv run fpl history build      # rebuild data/history/*.parquet (~1 min) if code 
 - **Deviation from the plan:** the Wildcard cards are static, like the option popup's: the `#player-detail` panel is bound to the Squad section and its own players, so tapping a Wildcard card does nothing.
 - **Next:** make the detail panel work for any player (it would need the `players` dataset rows rather than `squad`).
 
+### Wildcard stability (2026-12-05)
+- **Prompted by the user:** "each time you've re-run the wildcard you've given me different 'best' options… this seems very inconsistent to make a decision on."
+- **Cause:**
+  - inputs changed between runs (minutes v2, the keeper restriction, overnight data);
+  - the chip planner's 0.5% tolerance (≈ 2.7 xPts) let the squad wander;
+  - near-ties underneath.
+- **Built:**
+  - `OptInput.exclude_squads` (no-good cuts on a whole squad);
+  - `pipeline.forecast(boot=rng)` (rates and team strength refitted on resampled matches);
+  - `report/build._wildcard_stability`: an exact re-solve, 5 alternatives and `--wc-runs` re-runs. Pick rates and Core/Likely/Toss-up go on the `#wildcard` cards and table; a "How firm is this squad?" note and a "Close alternatives" table;
+  - `_chips` gap 0.005 → 0.001.
+- **Study** (20 re-runs, chips fixed at WC14/TC16/BB19; scratch `stab/` scripts, not in the repo):
+  - WC14 beats WC15 in 20/20 runs (0.7–8.3 xPts, median ≈ 3.5).
+  - Core: Gabriel 90%, Haaland 90%, Groß 80%, Barry 80%. Likely: Raya, Silva 70%; Gibbs-White 65%; Barnes 55%; De Cuyper 50%. Toss-ups: Hill, Isak 45%; Tavernier 25%; Rudoni 20%; Verbruggen 15%; Thomas 5%. McGinn and Calvert-Lewin 50% each.
+  - The next 7 squads cost 0.03–0.28 xPts, inside the exact solve's ±0.3.
+  - GW14 captain varies across runs (Haaland, B.Fernandes, Calvert-Lewin, Gabriel).
+- **Next:**
+  - apply the same pick-rate treatment to captaincy and to the weekly transfer options;
+  - consider ranking by bootstrap mean objective rather than the point estimate.
+
 ## 4. In progress: exactly where it stopped
 1. **History-prior adoption gate.**
    - Current-season backtest, 2026-27 GW4–9, with code-default params (365, 0.5, 20), via `scripts/research/current_season_backtest.py`:

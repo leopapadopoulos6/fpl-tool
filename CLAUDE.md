@@ -99,10 +99,11 @@ src/fpl/
                        simulate_joint: one score per match shared by everyone in it; both
                        draw saves, yellows and, with a BonusDraw, bonus from the draw's events);
                        fit_rates(train, prior=None) accepts the history prior (xg90/xa90/k90)
-  pipeline.py          forecast(): per-fixture and per-GW xPts over the horizon
+  pipeline.py          forecast(): per-fixture and per-GW xPts over the horizon; boot=rng
+                       refits rates/team strength on resampled matches (re-runs)
   optimize/milp.py     HiGHS: squad/XI/captain/transfers, selling prices, bank, FT banking,
                        hits, 3/club, formation, WC/FH/BB/TC (fixed `chips` dict or exact joint
-                       `chip_search`), alternatives(), Plan.gap
+                       `chip_search`), alternatives(), exclude_squads (no-good cuts), Plan.gap
   engine.py            run(): options with Δ vs roll; HIT_HURDLE=1.0; CAPTAIN_HURDLE=1.0
                        (apply_captain_hurdle keeps the top-10k majority captain unless beaten
                        by 1 xPt); captaincy() simulation; team_risk() (each option's points
@@ -241,7 +242,7 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - **Manager preferences** (`prefs.toml` at the repo root, `FPL_PREFS` overrides; `fpl/prefs.py`): `avoid` = FPL web names never bought (`OptInput.banned`, buy = 0; owned players are not force-sold), in the transfer options and the chip planner. `assumptions.avoided` lists them. Currently `avoid = ["Lammens"]` (5 Dec 2026, the manager's call).
   - **Options:** forced first-GW transfer counts plus no-good cuts on the **moves** (buys and sells, `exclude_first_gw_moves`), so the same purchase for a different sale is its own option (e.g. Dubravka → Lammens vs Raya → Lammens).
   - **Chip-aware horizon:** `report/build` runs the joint chip plan first and fixes its Bench Boost and Triple Captain weeks (within `PLAN_CHIP_WINDOW` = 8 GWs) into every option's solve, stretching the horizon to reach them. `assumptions.chips_in_plan` and `horizon_gws` record it. The Wildcard is not fixed; it stays the planner's "play now" signal.
-- **Chips:** `chips/joint.py` takes about 6–8 minutes per run on real data, with every solve gap < 0.1%. Chip timing uses **no weekly discount** (`CHIP_DECAY = 1.0`): the 0.9 decay is for transfer decisions, and on a chip that can be held it biased every chip toward the current GW (it called a GW11 Triple Captain that was no better than GW15 and worse than GW16). Chip gains are undiscounted expected points; `assumptions.chip_decay` records it. The exact joint MILP (`OptInput.chip_search`) is correct on toys but has a 13% gap after 300 s at real size, so it isn't used.
+- **Chips:** `chips/joint.py` takes about 6–8 minutes per run on real data; `report/build._chips` solves it at `mip_gap` 0.001 (was 0.005, which let the Wildcard squad change between runs by up to ~2.7 xPts) and re-solves the chosen weeks exactly. Chip timing uses **no weekly discount** (`CHIP_DECAY = 1.0`): the 0.9 decay is for transfer decisions, and on a chip that can be held it biased every chip toward the current GW (it called a GW11 Triple Captain that was no better than GW15 and worse than GW16). Chip gains are undiscounted expected points; `assumptions.chip_decay` records it. The exact joint MILP (`OptInput.chip_search`) is correct on toys but has a 13% gap after 300 s at real size, so it isn't used.
 - **Gate** (`report/build.model_health`): xPts must beat both baselines on MAE and Spearman, and P(start) must beat its baselines. On failure the manifest `remove` list takes model datasets off the dashboard.
 - **Same-match correlation (team range):** xPts, the MILP and every recommendation use **expected** points, which add up whatever the correlation, so starting players on both sides of a match (a hedge) or a keeper and defender of one team (a stack) costs nothing on average. Correlation only changes the spread.
   - `models/xpts.simulate_joint` draws one score per match: each player's goals as in `simulate`, the team's other goals ~ Poisson(max(λ_for − Σ player rates, 0)), assists thinned from team goals, clean sheet = 60+ minutes and the opponent scored 0, goals conceded from the opponent's draw. Each player's mean matches `simulate` (test), and opposite sides come out negatively correlated (GKP v opposing FWD about −0.6, DEF about −0.4).
@@ -284,7 +285,8 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - **`lineup`** also carries the card fields plus `is_new` and `replaces`.
   - **`decision`** also carries `p10`, `p90`, `p10_independent`, `p90_independent`, `vs_top10k`, `p_beat_top10k` (null without EO) and `pairings` (text: who faces whom, who shares a clean sheet).
   - **`option_lineups`**: the same rows for **every** option in `decision` (key `option,element`; `option` matches `decision.option`, plus `option_label`, `recommended`), built by `report/build._xi_rows` from each `Option.plan.gws[0]`. The recommended option's rows equal `lineup`. `engine.apply_captain_hurdle` applies the captain hurdle to every option's first GW.
-  - **`wildcard_*`** (`report/build._wildcard`, from the joint plan `_chips` already solves; empty when it has no Wildcard): `wildcard_squad` (key `element`, the Wildcard week's 15 as `_xi_rows` card rows plus `kept`, `price_m` = selling price if kept else current price, `next6_xpts`, `wc_gw`), `wildcard_plan` (key `gw`, the joint plan from the Wildcard week on: chip, moves, hits, captain, xPts, bank, Bench Boost bench), `wildcard_summary` (one row: week, `now`, gain and next-best week from `chip_plan`, squad cost, bank after, sold/bought/kept, captain, vice, TC/BB weeks, gap).
+  - **`wildcard_*`** (`report/build._wildcard`, from the joint plan `_chips` already solves; empty when it has no Wildcard): `wildcard_squad` (key `element`, the Wildcard week's 15 as `_xi_rows` card rows plus `kept`, `price_m` = selling price if kept else current price, `next6_xpts`, `wc_gw`), `wildcard_plan` (key `gw`, the joint plan from the Wildcard week on: chip, moves, hits, captain, xPts, bank, Bench Boost bench), `wildcard_summary` (one row: week, `now`, gain and next-best week from `chip_plan`, squad cost, bank after, sold/bought/kept, captain, vice, TC/BB weeks, gap, `gap_pts`, `runs`, `beats_later`/`later_gw`, `core`, `tossups`), `wildcard_alternatives` (key `rank`: the next `WC_ALTERNATIVES` = 5 squads by no-good cuts, `cost` in xPts against the best, out/in with pick rates).
+  - **Wildcard stability** (`report/build._wildcard_stability`, 5 Dec 2026, after the manager saw the "best" squad change between runs): the chosen chip weeks are re-solved exactly (`EXACT`: gap 0.05%, ≈ 0.3 xPts); `OptInput.exclude_squads` lists the next-best squads; `WC_RUNS` (= `dashboard-data --wc-runs`, default 10) bootstrap re-runs (`pipeline.forecast(boot=rng)`: player rates and bonus refitted on each player's matches resampled with replacement, team strength on each team's; minutes and flags unchanged; seeds 1..N) give each squad player's `pick_rate` → `stability` Core ≥ 0.8 / Likely ≥ 0.5 / Toss-up, and how often the Wildcard week beats the next-best free week. First study (GW14): the next five squads were all within 0.3 xPts over GW14–23 (inside solver precision), so individual picks are ties; see HANDOFF for the core/toss-up result.
   - **Fixture rating** (`report/build.fixture_ratings`): 1 easiest to 5 hardest, quintiles across all team fixtures in the horizon of team xG for (`attack_rating`, MID/FWD) or clean-sheet chance (`defence_rating`, GKP/DEF). `fixtures_strength` carries both.
 - **Local preview and browser tests:**
   - `scripts/dashboard_preview.py --data DIR --d3 d3.min.js --out page.html` wraps the page in a stub of the type (`#dash-root`, theme tokens light/dark via `?theme=dark`, a stub `dash`, each script in its own scope, no drawing inside `hidden`);
@@ -336,7 +338,7 @@ uv run fpl state                      # squad, prices, bank, FTs, chips, FT self
 uv run fpl build-tables               # current-season tables -> data/processed/
 uv run fpl plan [--horizon 6]         # terminal decision report
 uv run fpl review --gw N              # post-gameweek review from data/ledger/gwNN.json
-uv run fpl dashboard-data --out DIR [--no-refresh-tables] [--eo-sample 0] [--no-chips]
+uv run fpl dashboard-data --out DIR [--no-refresh-tables] [--eo-sample 0] [--no-chips] [--wc-runs 10]
 uv run fpl ui                         # Streamlit what-if app
 uv run fpl history fetch              # raw sources -> data/external/ (git sparse clones)
 uv run fpl history build              # -> data/history/*.parquet + COVERAGE.md (~1 min)
@@ -346,7 +348,7 @@ uv run fpl history report             # print COVERAGE.md
 
 ## How to test
 ```bash
-uv run pytest            # offline suite (112 tests); live: uv run pytest -m live
+uv run pytest            # offline suite (116 tests); live: uv run pytest -m live
 FPL_D3=path/to/d3.min.js uv run pytest -m ui   # dashboard page in Chromium (Node playwright + d3@7.9.0)
 uv run ruff check .
 ```

@@ -264,6 +264,10 @@ async function checkLayout(page, label) {
                  news: [...sec.querySelectorAll('.hb-pc-tag')].filter((t) => t.textContent === 'New').length,
                  wantNew: sq.filter((x) => x.kept === 'New').length, tableRows: sec.querySelectorAll('[data-draw=wc-table] tr').length,
                  planRows: sec.querySelectorAll('[data-draw=wc-plan] tr').length, planWant: (window.__dash.data.wildcard_plan || []).length,
+                 altRows: sec.querySelectorAll('[data-draw=wc-alts] tr').length, altWant: (window.__dash.data.wildcard_alternatives || []).length,
+                 altsShown: !sec.querySelector('[data-wc-alts]').hidden, robust: !sec.querySelector('[data-wc-robust]').hidden,
+                 stab: sec.querySelectorAll('.hb-pc-stab').length, stabWant: sq.filter((x) => x.pick_rate != null).length,
+                 runs: (window.__dash.data.wildcard_summary[0] || {}).runs || 0,
                  gw: sec.querySelector('[data-draw=wc-gw]').textContent, wantGw: String(window.__dash.data.wildcard_summary[0].wc_gw),
                  top: sec.getBoundingClientRect().top, nav,
                  active: document.querySelector('.hb-nav a.is-active')?.getAttribute('href') };
@@ -276,6 +280,10 @@ async function checkLayout(page, label) {
       assert.strictEqual(r.news, r.wantNew, `${tag}: New tags`);
       assert.strictEqual(r.tableRows, 15, `${tag}: squad table`);
       assert.strictEqual(r.planRows, r.planWant, `${tag}: plan table`);
+      assert.strictEqual(r.altRows, r.altWant, `${tag}: alternatives table`);
+      assert.strictEqual(r.altsShown, r.altWant > 0, `${tag}: alternatives shown when there are any`);
+      assert.strictEqual(r.robust, r.runs > 0, `${tag}: robustness note shown when re-runs exist`);
+      assert.strictEqual(r.stab, r.stabWant, `${tag}: pick-rate tags on cards`);
       assert.strictEqual(r.gw, r.wantGw, `${tag}: headline gameweek`);
       assert.ok(r.top >= r.nav - 1 && r.top <= r.nav + 40, `${tag}: pill lands (${r.top} vs ${r.nav})`);
       assert.strictEqual(r.active, '#wildcard', `${tag}: active pill`);
@@ -288,7 +296,7 @@ async function checkLayout(page, label) {
   }
   {
     const { ctx, page } = await open(browser, { ...devices['iPhone 13'] });
-    await page.evaluate(() => { for (const id of ['wildcard_squad', 'wildcard_plan', 'wildcard_summary']) window.__dash.setData(id, null); });
+    await page.evaluate(() => { for (const id of ['wildcard_squad', 'wildcard_plan', 'wildcard_summary', 'wildcard_alternatives']) window.__dash.setData(id, null); });
     await page.waitForTimeout(100);
     const r = await page.evaluate(() => ({ sec: document.getElementById('wildcard').hidden,
       pill: document.querySelector('.hb-nav a[href="#wildcard"]').hidden,

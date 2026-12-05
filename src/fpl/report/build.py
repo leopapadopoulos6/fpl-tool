@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from fpl import prefs
@@ -37,7 +38,7 @@ from fpl.engine import (
     team_risk,
 )
 from fpl.models.team_strength import TeamStrengthParams
-from fpl.optimize.milp import OptInput, OptSettings, candidate_pool
+from fpl.optimize.milp import OptInput, OptSettings, candidate_pool, solve
 from fpl.pipeline import MODEL_VERSION, MODEL_VERSION_MINUTES_V1, forecast, xpts_matrix
 from fpl.report import ledger
 from fpl.rules import GameRules
@@ -147,7 +148,7 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
           state: ManagerState, rules: GameRules, data_dir: Path,
           eo: pd.DataFrame | None, eo_meta: dict | None, horizon: int = 6,
           chips: bool = True, squad_rows: list[dict[str, Any]] | None = None,
-          ) -> dict[str, list[dict[str, Any]]]:
+          wc_runs: int | None = None) -> dict[str, list[dict[str, Any]]]:
     """``squad_rows`` (the state ``squad`` dataset) gain the model fields in place, so the
     dashboard's list and formation views read one set of rows."""
     prior = team_prior(b, data_dir)
@@ -172,7 +173,8 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
     if not gate.passed:
         return out
 
-    chip_out = (_chips(b, fixtures, pm, tm, state, rules, prior, settings, mdata)
+    runs = WC_RUNS if wc_runs is None else wc_runs
+    chip_out = (_chips(b, fixtures, pm, tm, state, rules, prior, settings, mdata, runs)
                 if chips else {})
     out["assumptions"][0]["avoided"] = ", ".join(prefs.load().get("avoid", [])) or "none"
     fixed = planned_chips(chip_out, state.next_gw)
@@ -215,7 +217,8 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
     if joint is not None:
         out.update(_wildcard(joint, state, eo_map, own_map, b, fixtures,
                              out.get("chip_plan", []))
-                   or {"wildcard_squad": [], "wildcard_plan": [], "wildcard_summary": []})
+                   or {"wildcard_squad": [], "wildcard_plan": [], "wildcard_summary": [],
+                       "wildcard_alternatives": []})
     now = [{"chip": r["chip"], "gw": r["best_gw"], "gain": r["gain"]}
            for r in out.get("chip_plan", []) if r.get("now") == "Yes"]
     ledger.save(ledger.make_entry(res, eo_map, names, chips_now=now), data_dir / "ledger")
@@ -461,9 +464,19 @@ def _wildcard(joint, state: ManagerState, eo: dict, own: dict, b: Bootstrap,
     ratings = fixture_ratings(fc.by_fixture)
     xp = xpts_matrix(fc)
     span = [c for c in xp.columns if wc_gw <= c < wc_gw + 6]
+    stab = getattr(joint, "stability", None)
+    runs = len(stab["picks"]) if stab else 0
+
+    def rate(e):
+        return round(sum(e in p for p in stab["picks"]) / runs, 2) if runs else None
+
     rows = []
     for r in _xi_rows(g, ctx, names, eo, own, b, fixtures, ratings):
         e = r["element"]
+        pr = rate(e)
+        r["pick_rate"] = pr
+        r["stability"] = ("" if pr is None else "Core" if pr >= 0.8
+                          else "Likely" if pr >= 0.5 else "Toss-up")
         kept = e in before
         price = players.at[e, "sell_price"] if kept else players.at[e, "now_cost"]
         r.update({"kept": "Kept" if kept else "New", "is_new": "" if kept else "Yes",
@@ -495,9 +508,23 @@ def _wildcard(joint, state: ManagerState, eo: dict, own: dict, b: Bootstrap,
         "kept": _fmt([e for e in squad if e in before], names),
         "captain": names[g.captain], "vice": names[g.vice], "wc_gw_xpts": round(g.xpts, 1),
         "tc_gw": others.get("3xc"), "bb_gw": others.get("bboost"),
-        "gap": round(plan.gap, 4),
+        "gap": round(plan.gap, 4), "gap_pts": round(plan.gap * abs(plan.objective), 2),
+        "runs": runs,
+        "beats_later": (f"{sum(stab['beats'])} of {len(stab['beats'])}"
+                        if stab and stab["beats"] else None),
+        "later_gw": stab["later_gw"] if stab else None,
+        "core": _fmt([e for e in squad if (rate(e) or 0) >= 0.8], names) if runs else "",
+        "tossups": _fmt([e for e in squad if runs and rate(e) < 0.5], names) if runs else "",
     }]
-    return {"wildcard_squad": rows, "wildcard_plan": plan_rows, "wildcard_summary": summary}
+    alts = []
+    for i, a in enumerate(stab["alternatives"] if stab else [], start=1):
+        def lab(es):
+            return ", ".join(f"{names[e]} ({round(100 * rate(e))}%)" if runs else names[e]
+                             for e in sorted(es, key=lambda e: names[e]))
+        alts.append({"rank": i, "cost": round(a["cost"], 2), "out": lab(a["out"]),
+                     "in": lab(a["in"]), "n_changes": len(a["in"])})
+    return {"wildcard_squad": rows, "wildcard_plan": plan_rows, "wildcard_summary": summary,
+            "wildcard_alternatives": alts}
 
 
 CHIP_TAIL_GWS = 4  # plan this many GWs past the chips' deadline (squad value after it)
@@ -518,28 +545,90 @@ def planned_chips(chip_out: dict[str, list[dict]], next_gw: int) -> dict[int, st
     return out
 
 
+def _chip_input(fc, players, state, rules, settings) -> OptInput:
+    xp = xpts_matrix(fc)
+    pool = candidate_pool(players, xp, {"GKP": 6, "DEF": 20, "MID": 20, "FWD": 12})
+    from fpl.engine import p_start_matrix
+    keep = xp.index.intersection(pool)
+    return OptInput(players=players.loc[pool], xp=xp.loc[keep],
+                    gws=fc.gws, bank=state.bank, free_transfers=state.free_transfers,
+                    rules=rules, settings=settings,
+                    p_start=p_start_matrix(fc).reindex(keep),
+                    banned=prefs.avoided(players))
+
+
+WC_ALTERNATIVES = 5      # next-best Wildcard squads listed (no-good cuts on the squad)
+WC_RUNS = 10             # bootstrap re-runs of the Wildcard plan (model uncertainty)
+EXACT = dict(mip_gap=0.0005, time_limit=120.0)  # final solves: within ~0.3 xPts
+
+
+def _wc_later(res, wc_gw: int) -> dict[int, str] | None:
+    """The chip plan with the Wildcard moved to its next-best free week (None if none)."""
+    others = {c: g for c, g in res.assignment.items() if c != "wildcard"}
+    rows = [r for r in res.by_gw if r["chip"] == "wildcard" and r["gw"] != wc_gw
+            and r["gw"] not in others.values()]
+    if not rows:
+        return None
+    alt = max(rows, key=lambda r: r["gain"])["gw"]
+    return {g: c for c, g in {**others, "wildcard": alt}.items()}
+
+
+def _wildcard_stability(res, inp: OptInput, boot_inputs, runs: int) -> dict:
+    """Exact re-solve of the chosen chip weeks, the next-best squads in the Wildcard week,
+    and ``runs`` bootstrap re-runs (player and team rates refitted on resampled matches):
+    how often each player is picked and how often the Wildcard week beats the next best."""
+    wc_gw = res.assignment["wildcard"]
+    chips = {g: c for c, g in res.assignment.items()}
+    exact_s = replace(inp.settings, decay=CHIP_DECAY, **EXACT)
+    best = solve(replace(inp, chips=chips, settings=exact_s))
+    g = next(x for x in best.gws if x.gw == wc_gw)
+    best_sq = frozenset(g.lineup + g.bench)
+    alts, excl = [], [(wc_gw, best_sq)]
+    for _ in range(WC_ALTERNATIVES):
+        p = solve(replace(inp, chips=chips, settings=exact_s, exclude_squads=list(excl)))
+        if not p.gws:
+            break
+        x = next(y for y in p.gws if y.gw == wc_gw)
+        sq = frozenset(x.lineup + x.bench)
+        alts.append({"cost": best.objective - p.objective, "out": best_sq - sq,
+                     "in": sq - best_sq, "gap": p.gap})
+        excl.append((wc_gw, sq))
+    later = _wc_later(res, wc_gw)
+    picks, beats = [], []
+    for seed in range(1, runs + 1):
+        binp = boot_inputs(np.random.default_rng(seed))
+        bs = replace(binp.settings, decay=CHIP_DECAY, mip_gap=0.001, time_limit=120.0)
+        now = solve(replace(binp, chips=chips, settings=bs))
+        y = next(z for z in now.gws if z.gw == wc_gw)
+        picks.append(set(y.lineup + y.bench))
+        if later is not None:
+            beats.append(now.objective >= solve(replace(binp, chips=later, settings=bs)).objective)
+    return {"best": best, "alternatives": alts, "picks": picks, "beats": beats,
+            "later_gw": next((gw for gw, c in later.items() if c == "wildcard"), None)
+            if later else None}
+
+
 def _chips(b, fixtures, pm, tm, state, rules, prior, settings,
-           mdata=None) -> dict[str, list[dict]]:
+           mdata=None, wc_runs: int = WC_RUNS) -> dict[str, list[dict]]:
     """Joint timing of the remaining first-half chips (Wildcard, Bench Boost, Triple
     Captain), planned to GW19 + CHIP_TAIL_GWS so a late Wildcard keeps its value."""
     first_half = [w for w in state.chips_available if w.stop_event <= 19]
     if not first_half:
         return {}
     end = min(38, max(w.stop_event for w in first_half) + CHIP_TAIL_GWS)
-    fc = forecast(b, fixtures, pm, tm, rules, prior, horizon=end - state.next_gw + 1,
-                  start_gw=state.next_gw, minutes_data=mdata)
+    kw = dict(horizon=end - state.next_gw + 1, start_gw=state.next_gw, minutes_data=mdata)
+    fc = forecast(b, fixtures, pm, tm, rules, prior, **kw)
     from fpl.engine import players_frame
     players = players_frame(b, state, rules)
-    xp = xpts_matrix(fc)
-    pool = candidate_pool(players, xp, {"GKP": 6, "DEF": 20, "MID": 20, "FWD": 12})
-    from fpl.engine import p_start_matrix
-    keep = xp.index.intersection(pool)
-    inp = OptInput(players=players.loc[pool], xp=xp.loc[keep],
-                   gws=fc.gws, bank=state.bank, free_transfers=state.free_transfers,
-                   rules=rules, settings=replace(settings, mip_gap=0.005),
-                   p_start=p_start_matrix(fc).reindex(keep),
-                   banned=prefs.avoided(players.loc[pool]))
+    inp = _chip_input(fc, players, state, rules, replace(settings, mip_gap=0.001))
     res = plan_joint(inp, first_half)
+    stab = None
+    if "wildcard" in res.assignment:
+        def boot_inputs(rng):
+            return _chip_input(forecast(b, fixtures, pm, tm, rules, prior, boot=rng, **kw),
+                               players, state, rules, inp.settings)
+        stab = _wildcard_stability(res, inp, boot_inputs, wc_runs)
+        res = replace(res, best=stab["best"])
     gain = [{"chip": CHIP_LABEL.get(r["chip"], r["chip"]), "gw": int(r["gw"]),
              "gain": round(float(r["gain"]), 2), "gw_xpts": round(float(r["gw_xpts"]), 1)}
             for r in res.by_gw]
@@ -564,4 +653,5 @@ def _chips(b, fixtures, pm, tm, state, rules, prior, settings,
                 if res.runner_up else None,
                 "solves": res.solves}]
     return {"chip_gain": gain, "chip_plan": plan_rows, "chip_summary": summary,
-            "_joint": SimpleNamespace(result=res, forecast=fc, players=players)}
+            "_joint": SimpleNamespace(result=res, forecast=fc, players=players,
+                                      stability=stab)}
