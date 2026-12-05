@@ -517,7 +517,8 @@ def _wildcard(joint, state: ManagerState, eo: dict, own: dict, b: Bootstrap,
         "tossups": _fmt([e for e in squad if runs and rate(e) < 0.5], names) if runs else "",
     }]
     alts = []
-    for i, a in enumerate(stab["alternatives"] if stab else [], start=1):
+    ranked = sorted(stab["alternatives"], key=lambda a: a["cost"]) if stab else []
+    for i, a in enumerate(ranked, start=1):
         def lab(es):
             return ", ".join(f"{names[e]} ({round(100 * rate(e))}%)" if runs else names[e]
                              for e in sorted(es, key=lambda e: names[e]))

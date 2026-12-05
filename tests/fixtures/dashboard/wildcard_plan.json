@@ -2,13 +2,13 @@
  {
   "gw": 14,
   "chip": "Wildcard",
-  "transfers_in": "Wildcard: 7 in",
+  "transfers_in": "Wildcard: 8 in",
   "transfers_out": "",
   "hits": 0,
   "captain": "Haaland",
   "vice": "Silva",
-  "xpts": 56.1,
-  "bank_m": 0.1,
+  "xpts": 55.7,
+  "bank_m": 0.0,
   "bench": ""
  },
  {
@@ -19,8 +19,8 @@
   "hits": 0,
   "captain": "Haaland",
   "vice": "Isak",
-  "xpts": 54.8,
-  "bank_m": 0.1,
+  "xpts": 55.0,
+  "bank_m": 0.0,
   "bench": ""
  },
  {
@@ -31,45 +31,45 @@
   "hits": 0,
   "captain": "Haaland",
   "vice": "Gibbs-White",
-  "xpts": 65.3,
-  "bank_m": 0.1,
+  "xpts": 65.0,
+  "bank_m": 0.0,
   "bench": ""
  },
  {
   "gw": 17,
-  "chip": "",
-  "transfers_in": "Calvert-Lewin, Virgil, B.Fernandes",
-  "transfers_out": "Thomas, Rudoni, Haaland",
+  "chip": "Bench Boost",
+  "transfers_in": "Ajer",
+  "transfers_out": "De Cuyper",
   "hits": 0,
-  "captain": "B.Fernandes",
+  "captain": "Haaland",
   "vice": "Isak",
-  "xpts": 52.8,
-  "bank_m": 0.4,
-  "bench": ""
+  "xpts": 67.5,
+  "bank_m": 0.5,
+  "bench": "Verbruggen, Hill, Ajer, Rudoni"
  },
  {
   "gw": 18,
   "chip": "",
-  "transfers_in": "Roll",
-  "transfers_out": "",
+  "transfers_in": "Murillo",
+  "transfers_out": "Hill",
   "hits": 0,
-  "captain": "B.Fernandes",
+  "captain": "Haaland",
   "vice": "Gabriel",
   "xpts": 52.3,
-  "bank_m": 0.4,
+  "bank_m": 0.8,
   "bench": ""
  },
  {
   "gw": 19,
-  "chip": "Bench Boost",
-  "transfers_in": "Murillo",
-  "transfers_out": "De Cuyper",
+  "chip": "",
+  "transfers_in": "Mukiele",
+  "transfers_out": "Ajer",
   "hits": 0,
   "captain": "Gabriel",
   "vice": "Isak",
-  "xpts": 72.5,
-  "bank_m": 0.0,
-  "bench": "Verbruggen, Groß, Silva, Hill"
+  "xpts": 58.2,
+  "bank_m": 0.1,
+  "bench": ""
  },
  {
   "gw": 20,
@@ -78,21 +78,21 @@
   "transfers_out": "",
   "hits": 0,
   "captain": "Gibbs-White",
-  "vice": "B.Fernandes",
-  "xpts": 55.2,
-  "bank_m": 0.0,
+  "vice": "Haaland",
+  "xpts": 55.1,
+  "bank_m": 0.1,
   "bench": ""
  },
  {
   "gw": 21,
   "chip": "",
-  "transfers_in": "Mukiele",
-  "transfers_out": "Murillo",
+  "transfers_in": "Hill, Khalaili",
+  "transfers_out": "Jacquet, Murillo",
   "hits": 0,
-  "captain": "Isak",
-  "vice": "Gabriel",
-  "xpts": 56.0,
-  "bank_m": 0.2,
+  "captain": "Haaland",
+  "vice": "Isak",
+  "xpts": 57.1,
+  "bank_m": 0.0,
   "bench": ""
  },
  {
@@ -103,8 +103,8 @@
   "hits": 0,
   "captain": "Gibbs-White",
   "vice": "Gabriel",
-  "xpts": 53.9,
-  "bank_m": 0.2,
+  "xpts": 53.7,
+  "bank_m": 0.0,
   "bench": ""
  },
  {
@@ -114,9 +114,9 @@
   "transfers_out": "",
   "hits": 0,
   "captain": "Isak",
-  "vice": "B.Fernandes",
-  "xpts": 52.6,
-  "bank_m": 0.2,
+  "vice": "McGinn",
+  "xpts": 52.1,
+  "bank_m": 0.0,
   "bench": ""
  }
 ]

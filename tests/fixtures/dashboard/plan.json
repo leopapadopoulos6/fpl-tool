@@ -23,25 +23,25 @@
   "gw": 16,
   "free_transfers": 1,
   "transfers_in": "Silva",
-  "transfers_out": "Van Hecke",
+  "transfers_out": "Calafiori",
   "hits": 0,
   "captain": "Haaland",
   "xpts": 64.4,
-  "bank_m": 0.1
+  "bank_m": 0.5
  },
  {
   "gw": 17,
   "free_transfers": 1,
-  "transfers_in": "Roll",
-  "transfers_out": "",
+  "transfers_in": "Jacquet",
+  "transfers_out": "Bogle",
   "hits": 0,
   "captain": "Haaland",
-  "xpts": 51.2,
+  "xpts": 65.2,
   "bank_m": 0.1
  },
  {
   "gw": 18,
-  "free_transfers": 2,
+  "free_transfers": 1,
   "transfers_in": "Roll",
   "transfers_out": "",
   "hits": 0,
@@ -51,12 +51,12 @@
  },
  {
   "gw": 19,
-  "free_transfers": 3,
+  "free_transfers": 2,
   "transfers_in": "Roll",
   "transfers_out": "",
   "hits": 0,
   "captain": "Gabriel",
-  "xpts": 69.7,
+  "xpts": 57.0,
   "bank_m": 0.1
  }
 ]
