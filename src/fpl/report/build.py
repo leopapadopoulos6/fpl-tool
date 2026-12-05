@@ -22,7 +22,8 @@ from fpl.backtest import team_strength as bt_team
 from fpl.backtest import xpts as bt_xpts
 from fpl.chips.joint import CHIP_DECAY, plan_joint
 from fpl.chips.planner import CHIP_LABEL
-from fpl.data.features import build_player_features
+from fpl.data import minutes_data
+from fpl.data.features import build_player_features, minutes_context
 from fpl.data.priors import team_prior
 from fpl.engine import (
     CAPTAIN_HURDLE,
@@ -35,7 +36,7 @@ from fpl.engine import (
 )
 from fpl.models.team_strength import TeamStrengthParams
 from fpl.optimize.milp import OptInput, OptSettings, candidate_pool
-from fpl.pipeline import MODEL_VERSION, forecast, xpts_matrix
+from fpl.pipeline import MODEL_VERSION, MODEL_VERSION_MINUTES_V1, forecast, xpts_matrix
 from fpl.report import ledger
 from fpl.rules import GameRules
 from fpl.state import ManagerState
@@ -53,12 +54,17 @@ class Gate:
 
 
 def model_health(features: pd.DataFrame, tm: pd.DataFrame, rules: GameRules,
-                 prior: dict) -> tuple[list[dict], list[dict], Gate]:
+                 prior: dict, minutes_data=None) -> tuple[list[dict], list[dict], Gate]:
+    """``minutes_data``: backtest the v2 minutes model (``features`` must then come from
+    ``minutes_context``); without it, v1."""
+    v2 = minutes_data is not None
+    extra = minutes_data.extra if v2 else None
     rounds = sorted(features["round"].unique())
     test = [g for g in rounds if g >= 4]
     rows, calib = [], []
     bonus_models: dict = {}
-    xp = bt_xpts.predictions(features, tm, rules, test, prior, models=bonus_models)
+    xp = bt_xpts.predictions(features, tm, rules, test, prior, models=bonus_models,
+                             minutes_extra=extra, minutes_v2=v2)
     s = bt_xpts.score(xp).set_index("predictor")
     best_base_mae = min(s.loc["ppm", "mae"], s.loc["last3", "mae"])
     best_base_rho = max(s.loc["ppm", "spearman"], s.loc["last3", "spearman"])
@@ -78,13 +84,16 @@ def model_health(features: pd.DataFrame, tm: pd.DataFrame, rules: GameRules,
     for r in bt_xpts.calibration(xp).itertuples():
         calib.append({"model": "xPts", "predicted": round(r.predicted, 2),
                       "actual": round(r.actual, 2), "n": int(r.n)})
-    mp = bt_min.predictions(features, test)
+    mp = bt_min.predictions(features, test, extra=extra, v2=v2)
     ms = bt_min.score(mp).set_index("predictor")
     base = min(ms.loc["prev", "start_brier"], ms.loc["rate3", "start_brier"])
     if ms.loc["model", "start_brier"] >= base:
         reasons.append("P(start) not better than baselines")
     rows.append(_h("Minutes", "Start probability error (Brier)", ms.loc["model", "start_brier"],
                    base, True))
+    if v2:
+        rows.append(_h("Minutes", "Start probability error vs v1 model (Brier)",
+                       ms.loc["model", "start_brier"], ms.loc["model_v1", "start_brier"], True))
     for r in bt_min.reliability(mp).itertuples():
         calib.append({"model": "Start probability", "predicted": round(r.predicted, 3),
                       "actual": round(r.actual, 3), "n": int(r.n)})
@@ -140,13 +149,17 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
     """``squad_rows`` (the state ``squad`` dataset) gain the model fields in place, so the
     dashboard's list and formation views read one set of rows."""
     prior = team_prior(b, data_dir)
+    mdata = minutes_data.load(data_dir, int(pm["round"].max()))
     feats = build_player_features(pm, tm)
-    health, calib, gate = model_health(feats, tm, rules, prior)
+    if mdata is not None:
+        feats = minutes_context(feats, mdata.flags)
+    health, calib, gate = model_health(feats, tm, rules, prior, mdata)
     out: dict[str, list[dict[str, Any]]] = {"model_health": health, "calibration": calib}
     now = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     settings = OptSettings()
     out["assumptions"] = [{
-        "model_version": MODEL_VERSION, "horizon_gws": horizon, "decay": settings.decay,
+        "model_version": MODEL_VERSION if mdata is not None else MODEL_VERSION_MINUTES_V1,
+        "horizon_gws": horizon, "decay": settings.decay,
         "bench_weight": settings.bench_weight, "ft_value_end": settings.ft_value,
         "hit_hurdle": HIT_HURDLE, "captain_hurdle": CAPTAIN_HURDLE, "chip_decay": CHIP_DECAY,
         "gate": "passed" if gate.passed else "failed: " + "; ".join(gate.reasons),
@@ -157,7 +170,8 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
     if not gate.passed:
         return out
 
-    chip_out = _chips(b, fixtures, pm, tm, state, rules, prior, settings) if chips else {}
+    chip_out = (_chips(b, fixtures, pm, tm, state, rules, prior, settings, mdata)
+                if chips else {})
     fixed = planned_chips(chip_out, state.next_gw)
     plan_horizon = max([horizon] + [g - state.next_gw + 1 for g in fixed])
     out["assumptions"][0].update({
@@ -165,7 +179,7 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
         "chips_in_plan": ", ".join(f"{CHIP_LABEL.get(c, c)} GW{g}"
                                    for g, c in sorted(fixed.items())) or "none"})
     res = run(b, fixtures, pm, tm, state, rules, data_dir, horizon=plan_horizon,
-              settings=settings, chips=fixed)
+              settings=settings, chips=fixed, minutes_data=mdata)
     names = res.players["name"].to_dict()
     eo_map = eo.set_index("element")["eo_pct"].to_dict() if eo is not None else {}
     cap_note = apply_captain_hurdle(res, eo_map)
@@ -432,7 +446,8 @@ def planned_chips(chip_out: dict[str, list[dict]], next_gw: int) -> dict[int, st
     return out
 
 
-def _chips(b, fixtures, pm, tm, state, rules, prior, settings) -> dict[str, list[dict]]:
+def _chips(b, fixtures, pm, tm, state, rules, prior, settings,
+           mdata=None) -> dict[str, list[dict]]:
     """Joint timing of the remaining first-half chips (Wildcard, Bench Boost, Triple
     Captain), planned to GW19 + CHIP_TAIL_GWS so a late Wildcard keeps its value."""
     first_half = [w for w in state.chips_available if w.stop_event <= 19]
@@ -440,7 +455,7 @@ def _chips(b, fixtures, pm, tm, state, rules, prior, settings) -> dict[str, list
         return {}
     end = min(38, max(w.stop_event for w in first_half) + CHIP_TAIL_GWS)
     fc = forecast(b, fixtures, pm, tm, rules, prior, horizon=end - state.next_gw + 1,
-                  start_gw=state.next_gw)
+                  start_gw=state.next_gw, minutes_data=mdata)
     from fpl.engine import players_frame
     players = players_frame(b, state, rules)
     xp = xpts_matrix(fc)

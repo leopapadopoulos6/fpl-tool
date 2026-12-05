@@ -105,13 +105,18 @@ def players_frame(b: Bootstrap, state: ManagerState, rules: GameRules) -> pd.Dat
 def run(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFrame,
         state: ManagerState, rules: GameRules, data_dir: Path, horizon: int = 6,
         settings: OptSettings | None = None, max_first_gw_transfers: int = 2,
-        hit_hurdle: float = HIT_HURDLE, chips: dict[int, str] | None = None) -> EngineResult:
+        hit_hurdle: float = HIT_HURDLE, chips: dict[int, str] | None = None,
+        minutes_data="auto") -> EngineResult:
     """``chips``: {gw: chip} already planned (Bench Boost, Triple Captain) and fixed into
     every option's solve, so transfers are planned around them (e.g. a playing second
-    goalkeeper for the Bench Boost week)."""
+    goalkeeper for the Bench Boost week). ``minutes_data``: v2 minutes data ("auto" loads
+    it, None uses v1)."""
+    if isinstance(minutes_data, str):
+        from fpl.data import minutes_data as md
+        minutes_data = md.load(data_dir, int(pm["round"].max()))
     settings = settings or OptSettings()
     fc = forecast(b, fixtures, pm, tm, rules, team_prior(b, data_dir), horizon=horizon,
-                  start_gw=state.next_gw)
+                  start_gw=state.next_gw, minutes_data=minutes_data)
     players = players_frame(b, state, rules)
     xp = xpts_matrix(fc)
     pool = candidate_pool(players, xp)

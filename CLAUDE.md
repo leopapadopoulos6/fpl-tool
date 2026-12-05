@@ -90,7 +90,10 @@ src/fpl/
   data/priors.py       2025/26 team ratings from the vaastav mirror (by team code)
   data/ownership.py    top-10k effective ownership (league 314 + sampled picks)
   models/team_strength.py  Poisson on team xG + home adv, ridge toward last-season prior
-  models/minutes.py    logistic P(start); shrunk P(60|start), P(sub); live flag adjustment
+  models/minutes.py    logistic P(start) (v2: flags, one-off misses, rivals as inputs; trained
+                       on last season too); shrunk P(60|start), P(sub)
+  data/minutes_data.py v2 training data: last season's matches (vaastav) + per-GW flag
+                       snapshots (Core-Insights playerstats.csv); load() -> None falls back to v1
   models/xpts.py       component xPts + Monte Carlo (simulate: independent players;
                        simulate_joint: one score per match shared by everyone in it; both
                        draw saves, yellows and, with a BonusDraw, bonus from the draw's events);
@@ -205,7 +208,26 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
 
 ## Engine design (current-season models)
 - **Team strength:** ridge 100 toward the 2025/26 prior. It ties naive season averages late in the season and is far better early.
-- **Minutes:** logistic P(start). Brier 0.124 vs 0.149 for baselines.
+- **Minutes (v2, 5 Dec 2026):** logistic P(start) on recent starts/minutes plus `data/features.minutes_context`:
+  - **Flags as inputs**, learned from history: Core-Insights' `By Gameweek/GW<n>/playerstats.csv` is the FPL bootstrap state saved until hours before the GW n+1 deadline (cumulative minutes match through GW n on 99.9% of rows), so GW n's file gives round n+1's flags. `flag_never` (status a, no chance; some files store 0 for none), `flag_cleared` (a, 100: a flag set and then cleared), `flag_doubt` (chance/100), `flag_out` (i/s/u/n with 0 or no chance). Flagged-out players get the flagged-out start rate (about 2%), because an additive logit let a fresh injury on an in-form starter keep 40%+.
+  - **One-off misses:** `regular6` (start share of the 6 matches before the last), `missed_regular`, `congested_miss`, and their interactions with the flags. History: a regular who played 0 minutes last match starts next 60% of the time if his flag was cleared, 16% if never flagged (dropped), 17% if still flagged. v1 gave all of them about 0.3.
+  - **Rivals for the place:** `rival_return` (same team and FPL position: the strongest teammate coming back, weighted by his start share when he plays), `deputy`, `displaced`, `displaced_edge` (deputy's per-90 value minus the rival's: xG × goal weight + xA × 3 + DefCon, shrunk to the position mean).
+  - **Training:** current season plus 2025-26 (`extra`; per-player rates still from the current season only). The forecast uses live flags for the first GW and blends toward "injury/suspension/doubt flags cleared" for later GWs (0.5 per GW).
+  - **Backtest:**
+
+    | Season and rounds | Brier, v2 | Brier, v1 | Log loss, v2 | Log loss, v1 |
+    |---|---|---|---|---|
+    | 2026-27 GW4–13 | **0.113** | 0.125 | 0.363 | 0.404 |
+    | 2025-26 GW6–38 | **0.111** | 0.122 | 0.359 | 0.392 |
+
+    Slices, 2026-27 / 2025-26 (actual vs v2 vs v1):
+    - regular missed last, flag cleared: 0.55 / 0.58 vs 0.58 / 0.62 vs 0.31 / 0.40;
+    - flagged now: 0.17 / 0.17 vs 0.17 / 0.19.
+
+    Deputies with a returning rival start about 64% of the time (v2 0.63–0.68, v1 0.67–0.69). The playing-better/worse split is small in the data, and v2 separates it only a little.
+  - **xPts backtest, 2026-27 GW4–13 with v2:** MAE 1.62 (v1 1.67), Spearman 0.62 (0.58), better at every position.
+  - **Fallback:** `minutes_data.load()` returns None if a source fails; the engine then uses v1 plus the flag multiplier, and `assumptions.model_version` says so.
+  - **Known gaps:** FPL position is coarse (a returning centre-back counts as a rival for a full-back); cup and European minutes are not in the rows.
 - **xPts components** (`models/xpts.py`):
   - appearance; goals = xG90 (shrunk) × E[min] × opponent factor;
   - assists; clean sheet = P(60) · exp(−λ_against);
@@ -321,7 +343,7 @@ uv run fpl history report             # print COVERAGE.md
 
 ## How to test
 ```bash
-uv run pytest            # offline suite (103 tests); live: uv run pytest -m live
+uv run pytest            # offline suite (108 tests); live: uv run pytest -m live
 FPL_D3=path/to/d3.min.js uv run pytest -m ui   # dashboard page in Chromium (Node playwright + d3@7.9.0)
 uv run ruff check .
 ```

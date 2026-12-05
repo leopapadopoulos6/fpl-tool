@@ -31,10 +31,14 @@ TEAM_PARAMS = TeamStrengthParams(ridge=100.0)
 
 def predictions(features: pd.DataFrame, team_matches: pd.DataFrame, rules: GameRules,
                 test_rounds: list[int], prior: dict | None = None,
-                rate_prior_fn=None, models: dict | None = None) -> pd.DataFrame:
+                rate_prior_fn=None, models: dict | None = None,
+                minutes_extra: pd.DataFrame | None = None, minutes_v2: bool = False,
+                ) -> pd.DataFrame:
     """``rate_prior_fn(as_of) -> DataFrame`` (by element: xg90, xa90, k90) supplies the
     history-based player prior as of each round (no lookahead). ``models``, if given, is
-    filled with {round: BonusDraw} fitted on earlier rounds, for the simulation backtests."""
+    filled with {round: BonusDraw} fitted on earlier rounds, for the simulation backtests.
+    ``minutes_v2``: the v2 minutes model (``features`` from ``minutes_context``), trained on
+    ``minutes_extra`` (an earlier season) as well."""
     f = features.sort_values(["element", "kickoff", "fixture"]).copy()
     gp = f.groupby("element")["total_points"]
     f["ppm"] = gp.transform(lambda s: s.shift(1).expanding().mean())
@@ -48,7 +52,7 @@ def predictions(features: pd.DataFrame, team_matches: pd.DataFrame, rules: GameR
             continue
         as_of = pd.to_datetime(test["kickoff_time"], utc=True).min()
         team = fit(tm_tr, TEAM_PARAMS, as_of=as_of, prior=prior)
-        mins = mm.fit(tr).predict(test)
+        mins = mm.fit(tr, extra=minutes_extra, v2=minutes_v2).predict(test)
         rp = rate_prior_fn(as_of) if rate_prior_fn is not None else None
         xp = expected_points(test, mins, fit_rates(tr, rp), team,
                              team_average_lambdas(team, tm_tr), fit_bonus(tr), rules)

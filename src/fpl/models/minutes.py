@@ -7,8 +7,12 @@ Outputs per player per fixture:
 - ``p_sub``: player's shrunk rate of coming off the bench when not starting.
 - ``p_appear``, ``p_60``, ``e_minutes`` derived from those.
 
-Injury/suspension flags are applied only for live predictions (``apply_status``): the API
-does not keep historical flags, so this adjustment is an assumption, not backtested.
+v2 (``fit(..., v2=True)``, the default in the engine when its data loads): flags,
+one-off misses by regulars and rivals for the place (``data.features.minutes_context``) are
+model inputs, learned from past flag snapshots and last season's matches (``extra``).
+Players flagged out (injured, suspended, left) get the flagged-out start rate (about 2%),
+since an additive logit can't let a flag override strong form. v1 (no flags in the model)
+applies ``apply_status`` afterwards; v2 still uses it for ``p_sub``.
 """
 
 from __future__ import annotations
@@ -22,12 +26,17 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 POSITIONS = ("GKP", "DEF", "MID", "FWD")
+V2_FEATURES = ("regular6", "missed_regular", "congested_miss", "flag_known", "flag_never",
+               "flag_cleared", "flag_doubt", "flag_out", "miss_x_cleared", "miss_x_never",
+               "miss_x_out", "rival_return", "deputy", "displaced", "displaced_edge")
 SHRINK = 3.0  # pseudo-observations for per-player rates
 SUB_MINUTES = 20.0
 
 
-def design(df: pd.DataFrame) -> pd.DataFrame:
-    """Model features from ``player_form_features`` output (+ optional ``rest_days``)."""
+def design(df: pd.DataFrame, v2: bool = False) -> pd.DataFrame:
+    """Model features from ``player_form_features`` output (+ optional ``rest_days``); with
+    ``v2`` also the ``data.features.minutes_context`` columns (flags, one-off misses,
+    rivals for the place)."""
     n = df["prior_matches"].clip(lower=1)
     X = pd.DataFrame({
         "started_prev": df["started_prev"].fillna(0),
@@ -44,6 +53,9 @@ def design(df: pd.DataFrame) -> pd.DataFrame:
     }, index=df.index)
     for p in POSITIONS[:-1]:
         X[f"pos_{p}"] = (df["position"] == p).astype(float)
+    if v2:
+        for c in V2_FEATURES:
+            X[c] = df[c].fillna(0).astype(float) if c in df else 0.0
     return X
 
 
@@ -59,10 +71,14 @@ class MinutesModel:
     pos_min_start: dict[str, float]
     base_sub: float
     player_stats: pd.DataFrame  # element -> starts, n60, nostart, subs, mean_min_start
+    v2: bool = False
+    out_rate: float = 0.0  # v2: start rate of players flagged out (injured/suspended/left)
 
     def predict(self, df: pd.DataFrame) -> pd.DataFrame:
-        X = design(df)
+        X = design(df, self.v2)
         p_start = self.clf.predict_proba(X)[:, 1]
+        if self.v2:  # a flag that rules a player out overrides form (an additive logit can't)
+            p_start = np.where(X["flag_out"].to_numpy() > 0, self.out_rate, p_start)
         p_start = np.where(relevant(df), p_start, 0.0)
         ps = self.player_stats.reindex(df["element"]).reset_index(drop=True)
         pos = df["position"].reset_index(drop=True)
@@ -84,11 +100,24 @@ class MinutesModel:
         return out
 
 
-def fit(train: pd.DataFrame) -> MinutesModel:
+def fit(train: pd.DataFrame, extra: pd.DataFrame | None = None,
+        v2: bool = False) -> MinutesModel:
+    """``extra``: more training rows for P(start) only (last season, ``minutes_data``);
+    per-player rates come from ``train`` alone (element ids differ between seasons)."""
     tr = train[relevant(train)]
+    X = design(tr, v2)
     y = (tr["starts"] > 0).astype(int)
-    clf = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000))
-    clf.fit(design(tr), y)
+    if extra is not None and len(extra):
+        ex = extra[relevant(extra)]
+        X = pd.concat([X, design(ex, v2)], ignore_index=True)
+        y = pd.concat([y, (ex["starts"] > 0).astype(int)], ignore_index=True)
+    out_rate = 0.0
+    if v2:  # flagged-out rows: their own (shrunk) start rate, not the logistic
+        out = X["flag_out"].to_numpy() > 0
+        out_rate = float((y[out].sum() + 0.5) / (out.sum() + 10))
+        X, y = X[~out], y[~out]
+    clf = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=3000))
+    clf.fit(X, y)
     st = train[train["starts"] > 0]
     pos_p60 = (st["minutes"] >= 60).groupby(st["position"]).mean().to_dict()
     pos_min = st.groupby("position")["minutes"].mean().to_dict()
@@ -102,7 +131,7 @@ def fit(train: pd.DataFrame) -> MinutesModel:
         "subs": g.apply(lambda d: ((d["starts"] == 0) & (d["minutes"] > 0)).sum()),
         "mean_min_start": g.apply(lambda d: d.loc[d["starts"] > 0, "minutes"].mean()),
     })
-    return MinutesModel(clf, pos_p60, pos_min, base_sub, stats)
+    return MinutesModel(clf, pos_p60, pos_min, base_sub, stats, v2, out_rate)
 
 
 def apply_status(pred: pd.DataFrame, status: pd.Series, chance: pd.Series) -> pd.DataFrame:

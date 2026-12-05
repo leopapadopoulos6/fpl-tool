@@ -21,12 +21,9 @@ from fpl.models.team_strength import TeamStrengthParams, fit
 POS = {"GK": "GKP", "GKP": "GKP", "DEF": "DEF", "MID": "MID", "FWD": "FWD"}
 
 
-def season_tables(vaastav_root: Path, season: str):
-    d = vaastav_root / "data" / season
-    gw = pd.read_csv(d / "gws" / "merged_gw.csv", low_memory=False)
-    teams = pd.read_csv(d / "teams.csv")
+def player_matches_from_merged_gw(gw: pd.DataFrame, teams: pd.DataFrame) -> pd.DataFrame:
+    """vaastav ``merged_gw.csv`` rows in the engine's ``player_matches`` format."""
     tid = dict(zip(teams["name"], teams["id"], strict=True))
-    pr = pd.read_csv(d / "players_raw.csv")
     pm = pd.DataFrame({
         "element": gw["element"].astype(int), "fixture": gw["fixture"].astype(int),
         "round": gw["GW"].astype(int), "team": gw["team"].map(tid),
@@ -43,7 +40,15 @@ def season_tables(vaastav_root: Path, season: str):
     pm["position"] = gw["position"].map(POS)
     pm["cbit"] = pm["clearances_blocks_interceptions"] + pm["tackles"]
     pm["cbirt"] = pm["cbit"] + pm["recoveries"]
-    pm = pm[pm["position"].notna()].sort_values(["round", "fixture", "element"])
+    return pm[pm["position"].notna()].sort_values(["round", "fixture", "element"])
+
+
+def season_tables(vaastav_root: Path, season: str):
+    d = vaastav_root / "data" / season
+    gw = pd.read_csv(d / "gws" / "merged_gw.csv", low_memory=False)
+    teams = pd.read_csv(d / "teams.csv")
+    pr = pd.read_csv(d / "players_raw.csv")
+    pm = player_matches_from_merged_gw(gw, teams)
     fx_raw = pd.read_csv(d / "fixtures.csv")
     fixtures = [Fixture(id=int(r.id), event=int(r.event), kickoff_time=r.kickoff_time,
                         team_h=int(r.team_h), team_a=int(r.team_a),

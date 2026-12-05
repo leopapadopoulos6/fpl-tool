@@ -145,6 +145,24 @@ uv run fpl history build      # rebuild data/history/*.parquet (~1 min) if code 
 - **1 Dec: bonus, saves and cards now drawn.** Coverage is 0.80 for the shared score vs 0.78 independent, on target. CRPS is still 7.08 vs 6.95 (worse in 7 of 9 rounds), so the note stays off.
 - **Next:** model the three-bonus-per-match limit, by ranking simulated BPS within each match (needs every player of the match in the rows). Then re-run the gate.
 
+### Minutes model v2 (2026-12-05)
+- **Prompted by the user:** Bogle (7 straight starts, missed one midweek game) dropped to 36% to start.
+  - **The asks:** don't overreact to one missed game by a consistent starter; do worry about a deputy whose injured starter has just returned, unless the deputy is playing well.
+- **Finding:** on average v1 wasn't overreacting. A regular with 0 minutes last match starts next only about 27–34% of the time, because most such misses are injuries. v1 just couldn't tell a cleared flag (60% start next) from a never-flagged drop (16%).
+- **Built:**
+  - `data/minutes_data.py`: last season's matches plus per-GW flag snapshots from Core-Insights, over HTTPS and cached;
+  - `data/features.minutes_context`: flags, one-off misses, rivals for the place;
+  - v2 in `models/minutes.py` and `pipeline.forecast(minutes_data=…)`;
+  - `backtest/minutes.slices`, and a model-health row against v1.
+  - Details: CLAUDE.md, Engine design, "Minutes (v2)".
+- **Result:**
+  - Brier 0.113 vs 0.125 (2026-27) and 0.111 vs 0.122 (2025-26);
+  - xPts MAE 1.62 vs 1.67, Spearman 0.62 vs 0.58;
+  - live: Bogle 0.36 → 0.78, Calafiori 0.26 → 0.64, Van Hecke 0.62 → 0.76.
+- **Next:**
+  - a finer position for the rivals feature (left/right/centre, e.g. from Core-Insights lineups);
+  - cup and European minutes for rotation.
+
 ## 4. In progress: exactly where it stopped
 1. **History-prior adoption gate.**
    - Current-season backtest, 2026-27 GW4–9, with code-default params (365, 0.5, 20), via `scripts/research/current_season_backtest.py`:
