@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from fpl import prefs
 from fpl.api.models import Bootstrap, Fixture
 from fpl.data.priors import team_prior
 from fpl.models.xpts import simulate
@@ -124,7 +125,8 @@ def run(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFram
     inp = OptInput(players=players.loc[pool], xp=xp.loc[keep],
                    gws=fc.gws, bank=state.bank, free_transfers=state.free_transfers,
                    rules=rules, settings=settings, p_start=p_start_matrix(fc).reindex(keep),
-                   chips={g: c for g, c in (chips or {}).items() if g in fc.gws})
+                   chips={g: c for g, c in (chips or {}).items() if g in fc.gws},
+                   banned=prefs.avoided(players.loc[pool]))
     alts = alternatives(inp, max_first_gw_transfers=max_first_gw_transfers)
     roll = next(p for n, p in alts if n == 0)
     options = []

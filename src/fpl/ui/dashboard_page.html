@@ -183,6 +183,7 @@
     <a href="#transfers">This GW</a>
     <a href="#planner">Planner</a>
     <a href="#chips">Chips</a>
+    <a href="#wildcard">Wildcard</a>
     <a href="#players">Players</a>
     <a href="#fixtures">Fixtures</a>
     <a href="#model-health">Health</a>
@@ -229,6 +230,8 @@
       </table>
     </div>
     <p class="hb-note" data-xi-only>Line-up shows the starting eleven, captain and bench the engine would pick for that option in the coming gameweek.</p>
+    <p class="hb-lede" data-wc-now hidden>Wildcard: the chip plan says play it now, worth
+      <b data-draw="wc-now-gain" data-source="wildcard_summary" data-field="gain" data-row="0">—</b> expected points over not playing it. These options assume no Wildcard. <a href="#wildcard">See the Wildcard squad</a>.</p>
     <dialog class="hb-modal" id="option-xi" aria-labelledby="option-xi-title">
       <div class="hb-modal-body">
         <div class="hb-modal-head">
@@ -329,6 +332,57 @@
     </div>
     <p class="hb-note">Bars: what each chip adds if played in that gameweek, with the other chips at their best gameweeks.</p>
     <div class="hb-chips" data-draw="chip-chart" data-source="chip_gain"></div>
+  </section>
+
+  <section class="hb-card" id="wildcard" data-model-section data-wc-section>
+    <h2>Wildcard</h2>
+    <p class="hb-lede">Best week: <b>GW<span data-draw="wc-gw" data-source="wildcard_summary" data-field="wc_gw" data-row="0">—</span></b><span data-draw="wc-now" data-source="wildcard_summary" data-field="now" data-row="0"></span>,
+      worth <b data-draw="wc-gain" data-source="wildcard_summary" data-field="gain" data-row="0">—</b> expected points over not playing it.
+      Next best: GW<span data-draw="wc-next" data-source="wildcard_summary" data-field="next_best_gw" data-row="0">—</span>
+      (<span data-draw="wc-next-cost" data-source="wildcard_summary" data-field="cost_of_next_best" data-row="0">—</span>).</p>
+    <p class="hb-lede">Captain <b data-draw="wc-cap" data-source="wildcard_summary" data-field="captain" data-row="0">—</b>,
+      vice <b data-draw="wc-vice" data-source="wildcard_summary" data-field="vice" data-row="0">—</b>.
+      Squad £<span data-draw="wc-cost" data-source="wildcard_summary" data-field="squad_cost_m" data-row="0">—</span>m,
+      £<span data-draw="wc-bank" data-source="wildcard_summary" data-field="bank_after_m" data-row="0">—</span>m left in the bank.</p>
+    <p class="hb-note"><b>Sold:</b> <span data-draw="wc-sold" data-source="wildcard_summary" data-field="sold" data-row="0">—</span>.
+      <b>Kept:</b> <span data-draw="wc-kept" data-source="wildcard_summary" data-field="kept" data-row="0">—</span>.</p>
+    <h3>Starting eleven <span data-draw="wc-shape" data-source="wildcard_squad">—</span></h3>
+    <div class="hb-pitch" data-draw="wc-pitch" data-source="wildcard_squad" role="group" aria-label="Wildcard starting eleven">—</div>
+    <h3>Bench, in auto-sub order</h3>
+    <div class="hb-benchrow" data-draw="wc-bench" data-source="wildcard_squad" role="group" aria-label="Wildcard bench">—</div>
+    <p class="hb-note">Big number: expected points in the Wildcard gameweek. "New" marks a player you would buy; the rest you already own. The squad is the chip plan's own: it already allows for the Triple Captain and Bench Boost weeks below, and for the players you avoid (see the assumptions).</p>
+    <div class="hb-scroll">
+      <table data-source="wildcard_squad" data-row-key="element" aria-label="Wildcard squad">
+        <thead><tr>
+          <th data-field="role">Role</th>
+          <th data-field="player">Player</th>
+          <th data-field="pos">Pos</th>
+          <th data-field="team" class="wide-only">Team</th>
+          <th data-field="kept">Kept/new</th>
+          <th data-field="price_m" class="num">£m</th>
+          <th data-field="next6_xpts" class="num">Next 6 xPts</th>
+          <th data-field="p_start" class="num">Start chance</th>
+          <th data-field="eo_top10k" class="num wide-only">Top-10k EO %</th>
+        </tr></thead>
+        <tbody data-draw="wc-table"></tbody>
+      </table>
+    </div>
+    <h3>After the Wildcard</h3>
+    <p class="hb-note">The chip plan from the Wildcard on, week by week. Later moves are provisional and re-solved every day.</p>
+    <div class="hb-scroll">
+      <table data-source="wildcard_plan" data-row-key="gw" aria-label="Plan after the Wildcard">
+        <thead><tr>
+          <th data-field="gw" class="num">GW</th>
+          <th data-field="chip">Chip</th>
+          <th data-field="transfers_in">In</th>
+          <th data-field="transfers_out">Out</th>
+          <th data-field="captain">Captain</th>
+          <th data-field="xpts" class="num">xPts</th>
+          <th data-field="bench" class="wide-only">Bench Boost bench</th>
+        </tr></thead>
+        <tbody data-draw="wc-plan"></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="hb-card" id="players" data-model-section>
@@ -783,6 +837,13 @@
     document.querySelectorAll('[data-risk-col], [data-risk-only]').forEach((e) => { e.hidden = !hasRisk(); });
   });
   dash.draw('risk-note', (el) => { const a = rowsOf('assumptions')[0]; el.textContent = a && a.risk_note ? a.risk_note : '—'; });
+  dash.onData(() => {
+    const w = rowsOf('wildcard_summary')[0];
+    const missing = dash.data('decision').status === 'missing';
+    document.querySelectorAll('[data-wc-section]').forEach((s) => { s.hidden = missing || !w; });
+    document.querySelectorAll('.hb-nav a[href="#wildcard"]').forEach((a) => { a.hidden = missing || !w; });
+    document.querySelectorAll('[data-wc-now]').forEach((e) => { e.hidden = !(w && w.now === 'Yes'); });
+  });
 
   const fieldWhere = (id, key, val, field, fmt) => (el) => {
     const r = rowsOf(id).find((x) => String(x[key]) === val);
@@ -911,6 +972,51 @@
   dash.draw('tr-mae', firstField('review_summary', 'model_mae', f2));
   dash.draw('tr-base', firstField('review_summary', 'baseline_mae', f2));
   dash.draw('tr-net', firstField('review_summary', 'recommended_moves_net_points', f1));
+
+  const signedF = (v) => (v > 0 ? '+' : '') + f1(v);
+  dash.draw('wc-now-gain', firstField('wildcard_summary', 'gain', signedF));
+  dash.draw('wc-gw', firstField('wildcard_summary', 'wc_gw'));
+  dash.draw('wc-now', (el) => { const r = rowsOf('wildcard_summary')[0]; el.textContent = r && r.now === 'Yes' ? ' (this gameweek: play it now)' : ''; });
+  dash.draw('wc-gain', firstField('wildcard_summary', 'gain', signedF));
+  dash.draw('wc-next', firstField('wildcard_summary', 'next_best_gw'));
+  dash.draw('wc-next-cost', firstField('wildcard_summary', 'cost_of_next_best', signedF));
+  dash.draw('wc-cap', firstField('wildcard_summary', 'captain'));
+  dash.draw('wc-vice', firstField('wildcard_summary', 'vice'));
+  dash.draw('wc-cost', firstField('wildcard_summary', 'squad_cost_m', f1));
+  dash.draw('wc-bank', firstField('wildcard_summary', 'bank_after_m', f1));
+  dash.draw('wc-sold', firstField('wildcard_summary', 'sold'));
+  dash.draw('wc-kept', firstField('wildcard_summary', 'kept'));
+  dash.draw('wc-table', (tbody) => {
+    tbody.replaceChildren();
+    for (const r of rowsOf('wildcard_squad')) {
+      const tr = tbody.insertRow();
+      tr.dataset.key = String(r.element);
+      td(tr, r.role, 'nowrap');
+      td(tr, r.player, 'nowrap');
+      td(tr, r.pos);
+      td(tr, r.team, 'wide-only');
+      td(tr, r.kept, r.kept === 'New' ? 'ok' : 'muted');
+      td(tr, f1(r.price_m), 'num');
+      td(tr, f1(r.next6_xpts), 'num');
+      td(tr, pc0(r.p_start), 'num ' + (r.p_start < 0.6 ? 'warn' : ''));
+      td(tr, f1(r.eo_top10k), 'num wide-only');
+    }
+  });
+  dash.draw('wc-plan', (tbody) => {
+    tbody.replaceChildren();
+    for (const r of rowsOf('wildcard_plan')) {
+      const tr = tbody.insertRow();
+      tr.dataset.key = String(r.gw);
+      if (r.chip) tr.className = 'hb-rec';
+      td(tr, String(r.gw), 'num');
+      td(tr, r.chip, 'nowrap');
+      td(tr, r.transfers_in);
+      td(tr, r.transfers_out, 'muted');
+      td(tr, r.captain, 'nowrap');
+      td(tr, f1(r.xpts), 'num');
+      td(tr, r.bench, 'wide-only muted');
+    }
+  });
 
   dash.draw('chip-plan', (tbody) => {
     tbody.replaceChildren();
@@ -1374,6 +1480,37 @@
     const r = window.hbXiOpt == null ? null : decRow(window.hbXiOpt);
     if (r) el.dataset.where = 'option=' + r.option; else el.removeAttribute('data-where');
     el.textContent = r && r.pairings ? r.pairings + '. A shared match moves these players together: it changes the range, not the expected points.' : 'No two players in this line-up share a match.';
+  });
+  // ---- Wildcard squad pitch (static cards, same renderer as the option popup)
+  const wcCards = () => { const d = dash.data('wildcard_squad'); return (d.status === 'ok' ? d.data : [])
+    .map((r) => ({ row: r, src: 'wildcard_squad', start: isStart(r.role), xField: 'xpts', static: true,
+      where: 'element=' + r.element, tag: r.kept === 'New' ? 'New' : '' })); };
+  dash.draw('wc-pitch', (el) => {
+    el.replaceChildren();
+    const xi = wcCards().filter((c) => c.start);
+    if (!xi.length) { el.textContent = '—'; return; }
+    for (const pos of POS_ORDER) {
+      const row = xi.filter((c) => c.row.pos === pos);
+      if (!row.length) continue;
+      const d = document.createElement('div');
+      d.className = 'hb-prow';
+      d.setAttribute('role', 'list');
+      d.style.setProperty('--n', String(row.length));
+      row.forEach((c) => d.append(card(c)));
+      el.append(d);
+    }
+  });
+  dash.draw('wc-bench', (el) => {
+    el.replaceChildren();
+    const bench = wcCards().filter((c) => !c.start);
+    if (!bench.length) { el.textContent = '—'; return; }
+    el.setAttribute('role', 'list');
+    let n = 0;
+    bench.forEach((c) => el.append(card(c, c.row.pos === 'GKP' ? 'GK' : String(++n))));
+  });
+  dash.draw('wc-shape', (el) => {
+    const xi = wcCards().filter((c) => c.start);
+    el.textContent = xi.length ? ['DEF', 'MID', 'FWD'].map((p) => xi.filter((c) => c.row.pos === p).length).join('-') : '—';
   });
   const XI_DRAWS = ['xi-title', 'xi-in', 'xi-out', 'xi-delta', 'xi-next', 'xi-range', 'xi-range-ind', 'xi-vs', 'xi-beat', 'xi-pairs', 'xi-diff', 'xi-shape', 'xi-pitch', 'xi-bench'];
   let xiTrigger = null;

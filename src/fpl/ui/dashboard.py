@@ -246,6 +246,16 @@ DATASET_META = {
                   "are planned together, with the value of the next-best gameweek."),
     "chip_summary": ("Chip plan summary", "Total value of the chip plan, the next-best plan and "
                      "the planning horizon."),
+    "wildcard_squad": ("Wildcard squad", "The 15 the chip plan would pick on its Wildcard "
+                       "week: starting eleven in order, then the bench in auto-sub order, "
+                       "with kept or new, price, next-six-gameweek expected points and "
+                       "start chance. Empty when the plan has no Wildcard."),
+    "wildcard_plan": ("Plan after the Wildcard", "Gameweek by gameweek from the Wildcard on: "
+                      "chips (Triple Captain, Bench Boost), transfers, captain and expected "
+                      "points."),
+    "wildcard_summary": ("Wildcard summary", "Wildcard week, its gain over no Wildcard and "
+                         "over the next-best week, squad cost, bank after, who is sold and "
+                         "bought, and the other chips' weeks."),
     "review": ("Track record", "Each finished gameweek graded against the forecast and advice "
                "published before its deadline."),
     "review_summary": ("Track record summary", "Totals across all graded gameweeks, plus "
@@ -266,7 +276,8 @@ DATASET_META = {
                     "source and whether the backtest gate passed."),
 }
 MODEL_DATASETS = ("decision", "captaincy", "lineup", "option_lineups", "plan", "chip_gain",
-                  "chip_plan", "chip_summary", "players", "fixtures_strength")
+                  "chip_plan", "chip_summary", "players", "fixtures_strength",
+                  "wildcard_squad", "wildcard_plan", "wildcard_summary")
 
 
 def write_datasets(datasets: dict[str, list[dict[str, Any]]], out_dir: Path,

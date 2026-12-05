@@ -213,3 +213,35 @@ def test_option_lineups_fixture_consistent():
         if o["recommended"] == "Yes":
             assert [(r["element"], r["role"]) for r in rows] == [
                 (r["element"], r["role"]) for r in lineup]
+
+
+def test_wildcard_fixture_consistent():
+    """The stored run's Wildcard: a legal 15 (2/5/5/3, at most 3 per club, a legal XI),
+    kept/new matching the summary, and a cost the squad's sale value + bank can cover."""
+    from collections import Counter
+    from pathlib import Path
+
+    d = Path(__file__).parent / "fixtures" / "dashboard"
+    if not (d / "wildcard_squad.json").exists():
+        pytest.skip("fixture run has no Wildcard")
+    sq = json.loads((d / "wildcard_squad.json").read_text())
+    summ = json.loads((d / "wildcard_summary.json").read_text())[0]
+    plan = json.loads((d / "wildcard_plan.json").read_text())
+    squad = json.loads((d / "squad.json").read_text())
+    summary = json.loads((d / "summary.json").read_text())[0]
+    assert len(sq) == 15 and Counter(r["pos"] for r in sq) == {"GKP": 2, "DEF": 5, "MID": 5,
+                                                                "FWD": 3}
+    assert max(Counter(r["team"] for r in sq).values()) <= 3
+    xi = Counter(r["pos"] for r in sq if not r["role"].startswith("Bench"))
+    assert sum(xi.values()) == 11 and xi["GKP"] == 1 and 3 <= xi["DEF"] <= 5
+    assert [r["armband"] for r in sq].count("Captain") == 1
+    assert all(r["wc_gw"] == summ["wc_gw"] for r in sq) and plan[0]["gw"] == summ["wc_gw"]
+    assert plan[0]["chip"] == "Wildcard"
+    owned = {r["element"] for r in squad}
+    if summ["now"] == "Yes":  # no transfers before it: "kept" means owned now
+        assert {r["element"] for r in sq if r["kept"] == "Kept"} == {
+            r["element"] for r in sq if r["element"] in owned}
+        value = summary["selling_value_m"]  # squad at selling prices + bank
+        assert summ["squad_cost_m"] + summ["bank_after_m"] <= value + 0.05
+    names = {r["player"] for r in sq if r["kept"] == "New"}
+    assert names == set(summ["bought"].split(", ")) if names else summ["bought"] in ("", None)

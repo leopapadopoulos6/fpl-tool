@@ -81,6 +81,7 @@ src/fpl/
                        default ./data), external_dir (data/external), history_dir (data/history)
   api/                 client.py (retries, throttle, gzip snapshots data/raw/<date>, --offline),
                        endpoints.py, models.py (pydantic, extra="allow")
+  prefs.py             prefs.toml (repo root): players to avoid -> OptInput.banned
   rules.py             GameRules + non-API constants (HIT_COST, DEFCON_THRESHOLD, FT retention)
   state.py             build_state(): squad (slots; bought players take the sold player's slot),
                        captain/vice, purchase/selling prices, bank, FT replay with self-check,
@@ -237,6 +238,7 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
 - **xPts backtest, GW4–9:** MAE 1.70 vs 1.89 and Spearman 0.56 vs 0.48 against baselines; calibrated by decile. Weak spot: GKP ranking (0.41 vs 0.45).
 - **MILP:** 6-GW solve about 2 s, decay 0.9, outfield bench weight 0.1, end value 1.5 per banked FT.
   - **Bench goalkeeper = auto-sub cover:** with `OptInput.p_start` (passed by `engine.run` and the chip planner), each (starting GK g, bench GK h) pair adds `(1 − p_start[g]) × xPts[h]` instead of the flat `gk_bench_weight` (0.02). A doubtful starter with a playing backup is valued properly, and a backup who never plays is worth nothing.
+  - **Manager preferences** (`prefs.toml` at the repo root, `FPL_PREFS` overrides; `fpl/prefs.py`): `avoid` = FPL web names never bought (`OptInput.banned`, buy = 0; owned players are not force-sold), in the transfer options and the chip planner. `assumptions.avoided` lists them. Currently `avoid = ["Lammens"]` (5 Dec 2026, the manager's call).
   - **Options:** forced first-GW transfer counts plus no-good cuts on the **moves** (buys and sells, `exclude_first_gw_moves`), so the same purchase for a different sale is its own option (e.g. Dubravka → Lammens vs Raya → Lammens).
   - **Chip-aware horizon:** `report/build` runs the joint chip plan first and fixes its Bench Boost and Triple Captain weeks (within `PLAN_CHIP_WINDOW` = 8 GWs) into every option's solve, stretching the horizon to reach them. `assumptions.chips_in_plan` and `horizon_gws` record it. The Wildcard is not fixed; it stays the planner's "play now" signal.
 - **Chips:** `chips/joint.py` takes about 6–8 minutes per run on real data, with every solve gap < 0.1%. Chip timing uses **no weekly discount** (`CHIP_DECAY = 1.0`): the 0.9 decay is for transfer decisions, and on a chip that can be held it biased every chip toward the current GW (it called a GW11 Triple Captain that was no better than GW15 and worse than GW16). Chip gains are undiscounted expected points; `assumptions.chip_decay` records it. The exact joint MILP (`OptInput.chip_search`) is correct on toys but has a 13% gap after 300 s at real size, so it isn't used.
@@ -264,7 +266,7 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - After writing the page, read the `data/users/me` `check` document.
 - **Sections and stable anchors** (deep link: `<dashboard url>#<anchor>`; the page reads `location.hash` and calls `dash.setLink` as the reader moves):
   - a **sticky section nav** (`.hb-nav`): one row of pills that scrolls sideways on phones; the active pill follows the scroll, and pills for hidden sections hide;
-  - **model sections** (`data-model-section`, hidden if `decision` is missing): `#transfers` (This gameweek: options, each with a **Line-up** button that opens the `#option-xi` popup — a `<dialog>` via `showModal()`, a bottom sheet on phones, in-place fallback — showing that option's XI, captain, vice and bench on the same pitch cards as the Squad view, plus changes from your team, the coming GW's points range, the top-10k line and the same-match pairings; wide screens add "Next GW range" and "Beats top 10k" columns; a `data-risk-note` paragraph shows `assumptions.risk_note` when present; `#captaincy`, `#lineup`), `#planner`, `#chips` (first-half chip plan), `#players`, `#fixtures`;
+  - **model sections** (`data-model-section`, hidden if `decision` is missing): `#transfers` (This gameweek: options, each with a **Line-up** button that opens the `#option-xi` popup — a `<dialog>` via `showModal()`, a bottom sheet on phones, in-place fallback — showing that option's XI, captain, vice and bench on the same pitch cards as the Squad view, plus changes from your team, the coming GW's points range, the top-10k line and the same-match pairings; wide screens add "Next GW range" and "Beats top 10k" columns; a `data-risk-note` paragraph shows `assumptions.risk_note` when present; `#captaincy`, `#lineup`), `#planner`, `#chips` (first-half chip plan), `#wildcard` (`data-wc-section`, hidden without `wildcard_summary`: the joint chip plan's Wildcard week — headline, the 15 on static pitch cards with a "New" tag on buys, the squad table, and the plan week by week after it; when the Wildcard is "play now" a `data-wc-now` line in `#transfers` links to it), `#players`, `#fixtures`;
   - `#model-health`; `#track-record` (`data-review-section`);
   - `#team` (Your team now + key figures), `#price-watch`, `#squad`, `#chip-status` (chips table), `#ft-history` (free transfers by GW), `#about`;
   - old ids still work as aliases: `#this-gw`, `#chip-gain`, `#team-now`; `#squad-list` opens the squad's list view.
@@ -276,12 +278,13 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - `#engine-diff` lists where the engine's pick differs (captain, vice, transfers, start/bench, bench order);
   - tapping a card or a list row opens the same `#player-detail` panel;
   - the "your team" lineup is the **latest GW's picks plus transfers already made** (the API hides pre-deadline line-up or captain changes; `my-team` needs auth).
-- **Datasets:** state (`summary`, `squad`, `chips`, `ft_history`); model (`decision`, `captaincy`, `lineup`, `option_lineups`, `plan`, `chip_gain`, `chip_plan`, `chip_summary`, `players`, `fixtures_strength`, `model_health`, `calibration`, `assumptions`); track record (`review`, `review_summary`, `review_gw`, `review_decisions`, `review_players`).
+- **Datasets:** state (`summary`, `squad`, `chips`, `ft_history`); model (`decision`, `captaincy`, `lineup`, `option_lineups`, `plan`, `chip_gain`, `chip_plan`, `chip_summary`, `wildcard_squad`, `wildcard_plan`, `wildcard_summary`, `players`, `fixtures_strength`, `model_health`, `calibration`, `assumptions`); track record (`review`, `review_summary`, `review_gw`, `review_decisions`, `review_players`).
   - **`squad` state fields:** slot, role, `is_new` (a transfer already made takes the sold player's slot), `armband` (from `ManagerState.captain`/`vice`), `team_color(2)`, `next_opp`, prices, availability, news, price status, `next_fixtures`.
   - **`squad` model fields** (merged in by `report/build.build(squad_rows=…)` only when the gate passes): `xpts_next`, `p_start`, `eo_top10k`, `next_diff`, `next5_diff`, `rec_role` (Captain / Vice-captain / Starting / Bench n / Sell) and `rec_swap`.
   - **`lineup`** also carries the card fields plus `is_new` and `replaces`.
   - **`decision`** also carries `p10`, `p90`, `p10_independent`, `p90_independent`, `vs_top10k`, `p_beat_top10k` (null without EO) and `pairings` (text: who faces whom, who shares a clean sheet).
   - **`option_lineups`**: the same rows for **every** option in `decision` (key `option,element`; `option` matches `decision.option`, plus `option_label`, `recommended`), built by `report/build._xi_rows` from each `Option.plan.gws[0]`. The recommended option's rows equal `lineup`. `engine.apply_captain_hurdle` applies the captain hurdle to every option's first GW.
+  - **`wildcard_*`** (`report/build._wildcard`, from the joint plan `_chips` already solves; empty when it has no Wildcard): `wildcard_squad` (key `element`, the Wildcard week's 15 as `_xi_rows` card rows plus `kept`, `price_m` = selling price if kept else current price, `next6_xpts`, `wc_gw`), `wildcard_plan` (key `gw`, the joint plan from the Wildcard week on: chip, moves, hits, captain, xPts, bank, Bench Boost bench), `wildcard_summary` (one row: week, `now`, gain and next-best week from `chip_plan`, squad cost, bank after, sold/bought/kept, captain, vice, TC/BB weeks, gap).
   - **Fixture rating** (`report/build.fixture_ratings`): 1 easiest to 5 hardest, quintiles across all team fixtures in the horizon of team xG for (`attack_rating`, MID/FWD) or clean-sheet chance (`defence_rating`, GKP/DEF). `fixtures_strength` carries both.
 - **Local preview and browser tests:**
   - `scripts/dashboard_preview.py --data DIR --d3 d3.min.js --out page.html` wraps the page in a stub of the type (`#dash-root`, theme tokens light/dark via `?theme=dark`, a stub `dash`, each script in its own scope, no drawing inside `hidden`);
@@ -343,7 +346,7 @@ uv run fpl history report             # print COVERAGE.md
 
 ## How to test
 ```bash
-uv run pytest            # offline suite (108 tests); live: uv run pytest -m live
+uv run pytest            # offline suite (112 tests); live: uv run pytest -m live
 FPL_D3=path/to/d3.min.js uv run pytest -m ui   # dashboard page in Chromium (Node playwright + d3@7.9.0)
 uv run ruff check .
 ```

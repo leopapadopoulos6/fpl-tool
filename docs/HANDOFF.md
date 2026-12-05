@@ -163,6 +163,15 @@ uv run fpl history build      # rebuild data/history/*.parquet (~1 min) if code 
   - a finer position for the rivals feature (left/right/centre, e.g. from Core-Insights lineups);
   - cup and European minutes for rotation.
 
+### Wildcard section and players to avoid (2026-12-05)
+- **Prompted by the user:** "you still don't have a section showing me a proposed lineup for the wildcard on the page"; and "ideally I wouldn't like Lammens as the backup keeper when Man United are terrible at the moment".
+- **Built:**
+  - `report/build._wildcard`: the joint chip plan `_chips` already solves is no longer thrown away. Its Wildcard week becomes `wildcard_squad` (the 15 as pitch-card rows), `wildcard_plan` (week by week from the Wildcard on) and `wildcard_summary`. All three are model datasets (removed when the gate fails).
+  - Page section `#wildcard` (nav pill "Wildcard"): headline, pitch (XI + bench in auto-sub order, "New" tags), squad table, plan table; a "Wildcard now" line under the This-gameweek options when it is "play now".
+  - `prefs.toml` + `fpl/prefs.py`: `avoid = ["Lammens"]`, applied as `OptInput.banned` in the options and the chip planner; listed in `assumptions.avoided`.
+- **Deviation from the plan:** the Wildcard cards are static, like the option popup's: the `#player-detail` panel is bound to the Squad section and its own players, so tapping a Wildcard card does nothing.
+- **Next:** make the detail panel work for any player (it would need the `players` dataset rows rather than `squad`).
+
 ## 4. In progress: exactly where it stopped
 1. **History-prior adoption gate.**
    - Current-season backtest, 2026-27 GW4–9, with code-default params (365, 0.5, 20), via `scripts/research/current_season_backtest.py`:

@@ -240,6 +240,61 @@ async function checkLayout(page, label) {
     }
   }
 
+  // --- Wildcard section: the plan's 15 on a pitch (11 + 4), its pill lands, nothing spills
+  for (const [label, opts] of [['iphone13', { ...devices['iPhone 13'] }], ['phone320', { viewport: { width: 320, height: 640 } }],
+    ['desktop', { viewport: { width: 1280, height: 900 } }]]) {
+    for (const theme of ['light', 'dark']) {
+      const tag = `wildcard ${label}/${theme}`;
+      const { ctx, page, errs } = await open(browser, { ...opts, deviceScaleFactor: SHOTS ? 2 : 1 }, theme === 'dark' ? '?theme=dark' : '');
+      assert.ok(await page.evaluate(() => (window.__dash.data.wildcard_squad || []).length === 15), `${tag}: fixture has a Wildcard squad`);
+      await page.click('.hb-nav a[href="#wildcard"]');
+      await settle(page);
+      await page.waitForTimeout(200);
+      const r = await page.evaluate(() => {
+        const sec = document.getElementById('wildcard');
+        const sq = window.__dash.data.wildcard_squad;
+        const xi = sq.filter((x) => !x.role.startsWith('Bench'));
+        const count = (p) => xi.filter((x) => x.pos === p).length;
+        const nav = document.querySelector('.hb-nav').getBoundingClientRect().bottom;
+        return { shown: !sec.hidden, rows: [...sec.querySelectorAll('.hb-pitch .hb-prow')].map((x) => x.children.length),
+                 want: ['GKP', 'DEF', 'MID', 'FWD'].map(count), bench: sec.querySelectorAll('.hb-benchrow .hb-pcard').length,
+                 shape: sec.querySelector('[data-draw=wc-shape]').textContent,
+                 news: [...sec.querySelectorAll('.hb-pcard')].filter((c) => /\bNew\b/.test(c.textContent)).length,
+                 wantNew: sq.filter((x) => x.kept === 'New').length, tableRows: sec.querySelectorAll('[data-draw=wc-table] tr').length,
+                 planRows: sec.querySelectorAll('[data-draw=wc-plan] tr').length, planWant: (window.__dash.data.wildcard_plan || []).length,
+                 gw: sec.querySelector('[data-draw=wc-gw]').textContent, wantGw: String(window.__dash.data.wildcard_summary[0].wc_gw),
+                 top: sec.getBoundingClientRect().top, nav,
+                 active: document.querySelector('.hb-nav a.is-active')?.getAttribute('href') };
+      });
+      assert.ok(r.shown, `${tag}: section shown`);
+      assert.deepStrictEqual(r.rows, r.want, `${tag}: pitch rows`);
+      assert.strictEqual(r.rows.reduce((a, b) => a + b, 0), 11, `${tag}: eleven starters`);
+      assert.strictEqual(r.bench, 4, `${tag}: four on the bench`);
+      assert.strictEqual(r.shape, r.want.slice(1).join('-'), `${tag}: formation label`);
+      assert.strictEqual(r.news, r.wantNew, `${tag}: New tags`);
+      assert.strictEqual(r.tableRows, 15, `${tag}: squad table`);
+      assert.strictEqual(r.planRows, r.planWant, `${tag}: plan table`);
+      assert.strictEqual(r.gw, r.wantGw, `${tag}: headline gameweek`);
+      assert.ok(r.top >= r.nav - 1 && r.top <= r.nav + 40, `${tag}: pill lands (${r.top} vs ${r.nav})`);
+      assert.strictEqual(r.active, '#wildcard', `${tag}: active pill`);
+      await checkLayout(page, tag);
+      assert.deepStrictEqual(await dashErrors(page), [], `${tag}: script errors`);
+      assert.deepStrictEqual(errs, [], `${tag}: page errors`);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-${theme}-wildcard.png` });
+      await ctx.close();
+    }
+  }
+  {
+    const { ctx, page } = await open(browser, { ...devices['iPhone 13'] });
+    await page.evaluate(() => { for (const id of ['wildcard_squad', 'wildcard_plan', 'wildcard_summary']) window.__dash.setData(id, null); });
+    await page.waitForTimeout(100);
+    const r = await page.evaluate(() => ({ sec: document.getElementById('wildcard').hidden,
+      pill: document.querySelector('.hb-nav a[href="#wildcard"]').hidden,
+      now: [...document.querySelectorAll('[data-wc-now]')].every((e) => e.hidden), errors: window.__dash.errors }));
+    assert.deepStrictEqual(r, { sec: true, pill: true, now: true, errors: [] }, 'no Wildcard: section, pill and note hidden');
+    await ctx.close();
+  }
+
   // --- deep links: #chips lands on the chips plan; #squad-list opens the list view
   for (const [hash, id] of [['#chips', 'chips'], ['#chip-gain', 'chips'], ['#squad-list', 'squad']]) {
     const { ctx, page } = await open(browser, { ...devices['iPhone 13'] }, '', hash);

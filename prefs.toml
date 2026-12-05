@@ -1,0 +1,3 @@
+# Manager preferences the engine follows in every plan, option and chip solve.
+# avoid: players never bought (FPL web names, exact). Owned players are not force-sold.
+avoid = ["Lammens"]  # 5 Dec 2026: Man Utd conceding ~2.9 xG/game over the last five

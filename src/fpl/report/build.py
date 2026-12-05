@@ -11,10 +11,12 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pandas as pd
 
+from fpl import prefs
 from fpl.api.models import Bootstrap, Fixture
 from fpl.backtest import minutes as bt_min
 from fpl.backtest import team_risk as bt_risk
@@ -172,6 +174,7 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
 
     chip_out = (_chips(b, fixtures, pm, tm, state, rules, prior, settings, mdata)
                 if chips else {})
+    out["assumptions"][0]["avoided"] = ", ".join(prefs.load().get("avoid", [])) or "none"
     fixed = planned_chips(chip_out, state.next_gw)
     plan_horizon = max([horizon] + [g - state.next_gw + 1 for g in fixed])
     out["assumptions"][0].update({
@@ -207,7 +210,12 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
         model = squad_model(res, state, eo_map, names, ratings)
         for row in squad_rows:
             row.update(model.get(row["element"], {}))
+    joint = chip_out.pop("_joint", None)
     out.update(chip_out)
+    if joint is not None:
+        out.update(_wildcard(joint, state, eo_map, own_map, b, fixtures,
+                             out.get("chip_plan", []))
+                   or {"wildcard_squad": [], "wildcard_plan": [], "wildcard_summary": []})
     now = [{"chip": r["chip"], "gw": r["best_gw"], "gain": r["gain"]}
            for r in out.get("chip_plan", []) if r.get("now") == "Yes"]
     ledger.save(ledger.make_entry(res, eo_map, names, chips_now=now), data_dir / "ledger")
@@ -428,6 +436,70 @@ def _fixtures(res: EngineResult, b: Bootstrap, ratings: pd.DataFrame) -> list[di
             for r in fx.sort_values(["team", "event", "fixture"]).itertuples()]
 
 
+WC_TAG = {"wildcard": "Wildcard", "bboost": "Bench Boost", "3xc": "Triple Captain",
+          "freehit": "Free Hit"}
+
+
+def _wildcard(joint, state: ManagerState, eo: dict, own: dict, b: Bootstrap,
+              fixtures: list[Fixture], chip_plan: list[dict]) -> dict[str, list[dict]]:
+    """The joint chip plan's Wildcard, made visible: the Wildcard week's 15 (XI in pick
+    order, then the bench in auto-sub order, with the player-card fields), the plan from
+    that week on, and a one-row summary. Empty when the plan has no Wildcard."""
+    res = joint.result
+    wc_gw = res.assignment.get("wildcard")
+    if wc_gw is None:
+        return {}
+    plan, fc, players = res.best, joint.forecast, joint.players
+    names = players["name"].to_dict()
+    gi = next(i for i, g in enumerate(plan.gws) if g.gw == wc_gw)
+    g = plan.gws[gi]
+    before = {p.element for p in state.squad}  # squad going into the Wildcard week
+    for x in plan.gws[:gi]:
+        before = (before - set(x.sells)) | set(x.buys)
+    squad = g.lineup + g.bench
+    ctx = SimpleNamespace(forecast=fc, players=players)
+    ratings = fixture_ratings(fc.by_fixture)
+    xp = xpts_matrix(fc)
+    span = [c for c in xp.columns if wc_gw <= c < wc_gw + 6]
+    rows = []
+    for r in _xi_rows(g, ctx, names, eo, own, b, fixtures, ratings):
+        e = r["element"]
+        kept = e in before
+        price = players.at[e, "sell_price"] if kept else players.at[e, "now_cost"]
+        r.update({"kept": "Kept" if kept else "New", "is_new": "" if kept else "Yes",
+                  "replaces": "", "price_m": round(price / 10, 1), "wc_gw": wc_gw,
+                  "next6_xpts": round(float(xp.loc[e, span].sum()), 1) if e in xp.index
+                  else 0.0})
+        rows.append(r)
+    plan_rows = []
+    for x in plan.gws[gi:]:
+        wc = x.chip == "wildcard"
+        plan_rows.append({
+            "gw": x.gw, "chip": WC_TAG.get(x.chip, "") if x.chip else "",
+            "transfers_in": ("Wildcard: " + str(len(x.buys)) + " in") if wc
+            else (_fmt(x.buys, names) or "Roll"),
+            "transfers_out": "" if wc else _fmt(x.sells, names), "hits": x.hits,
+            "captain": names[x.captain], "vice": names[x.vice],
+            "xpts": round(x.xpts - 4 * x.hits, 1), "bank_m": round(x.bank_after / 10, 1),
+            "bench": _fmt(x.bench, names) if x.chip == "bboost" else ""})
+    cp = next((r for r in chip_plan if r["chip"] == "Wildcard"), {})
+    sold = sorted(before - set(squad), key=lambda e: names[e])
+    others = {c: gw for c, gw in res.assignment.items() if c != "wildcard"}
+    summary = [{
+        "wc_gw": wc_gw, "now": "Yes" if wc_gw == fc.gws[0] else "",
+        "gain": cp.get("gain"), "next_best_gw": cp.get("next_best_gw"),
+        "cost_of_next_best": cp.get("cost_of_next_best"),
+        "squad_cost_m": round(sum(r["price_m"] for r in rows), 1),
+        "bank_after_m": round(g.bank_after / 10, 1),
+        "sold": _fmt(sold, names), "bought": _fmt([e for e in squad if e not in before], names),
+        "kept": _fmt([e for e in squad if e in before], names),
+        "captain": names[g.captain], "vice": names[g.vice], "wc_gw_xpts": round(g.xpts, 1),
+        "tc_gw": others.get("3xc"), "bb_gw": others.get("bboost"),
+        "gap": round(plan.gap, 4),
+    }]
+    return {"wildcard_squad": rows, "wildcard_plan": plan_rows, "wildcard_summary": summary}
+
+
 CHIP_TAIL_GWS = 4  # plan this many GWs past the chips' deadline (squad value after it)
 PLAN_CHIP_WINDOW = 8  # Bench Boost / Triple Captain planned within this many GWs are fixed
 #                       into the transfer plan (its horizon stretches to reach them)
@@ -465,7 +537,8 @@ def _chips(b, fixtures, pm, tm, state, rules, prior, settings,
     inp = OptInput(players=players.loc[pool], xp=xp.loc[keep],
                    gws=fc.gws, bank=state.bank, free_transfers=state.free_transfers,
                    rules=rules, settings=replace(settings, mip_gap=0.005),
-                   p_start=p_start_matrix(fc).reindex(keep))
+                   p_start=p_start_matrix(fc).reindex(keep),
+                   banned=prefs.avoided(players.loc[pool]))
     res = plan_joint(inp, first_half)
     gain = [{"chip": CHIP_LABEL.get(r["chip"], r["chip"]), "gw": int(r["gw"]),
              "gain": round(float(r["gain"]), 2), "gw_xpts": round(float(r["gw_xpts"]), 1)}
@@ -490,4 +563,5 @@ def _chips(b, fixtures, pm, tm, state, rules, prior, settings,
                 "runner_up_cost": round(res.runner_up[1] - res.best.objective, 2)
                 if res.runner_up else None,
                 "solves": res.solves}]
-    return {"chip_gain": gain, "chip_plan": plan_rows, "chip_summary": summary}
+    return {"chip_gain": gain, "chip_plan": plan_rows, "chip_summary": summary,
+            "_joint": SimpleNamespace(result=res, forecast=fc, players=players)}
