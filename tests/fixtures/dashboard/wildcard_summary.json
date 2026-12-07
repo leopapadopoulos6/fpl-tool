@@ -21,6 +21,8 @@
   "beats_later": "10 of 10",
   "later_gw": 15,
   "core": "Gabriel, Groß, Barry, Haaland",
-  "tossups": "Verbruggen, De Cuyper, Jacquet"
+  "tossups": "Verbruggen, De Cuyper, Jacquet",
+  "ties": 5,
+  "tie_band": 0.5
  }
 ]

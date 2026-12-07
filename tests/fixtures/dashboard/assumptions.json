@@ -13,6 +13,12 @@
   "generated_utc": "2026-12-05T06:50:49.482739Z",
   "avoided": "Lammens",
   "chips_in_plan": "Triple Captain GW16, Bench Boost GW17",
-  "team_range": "one shared score per match; near-tie note off (backtest not better)"
+  "team_range": "one shared score per match; near-tie note off (backtest not better)",
+  "next_gw": 14,
+  "tie_band": 0.5,
+  "chip_timing": "not backtested: chip and Wildcard weeks are the model's view, not a validated call",
+  "advice_status": "provisional",
+  "final_run_utc": "2026-12-05T08:00:00Z",
+  "deadline_utc": "2026-12-05T11:00:00Z"
  }
 ]

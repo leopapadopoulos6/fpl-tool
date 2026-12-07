@@ -236,7 +236,7 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - goals conceded and saves as E[floor()] of Poisson;
   - DefCon = negative-binomial tail (k = 6) of CBIT/CBIRT per 90;
   - bonus = linear regression on components; cards.
-- **xPts backtest, GW4–9:** MAE 1.70 vs 1.89 and Spearman 0.56 vs 0.48 against baselines; calibrated by decile. Weak spot: GKP ranking (0.41 vs 0.45).
+- **xPts backtest:** the current figures are under Minutes v2 above (2026-27 GW4–13: MAE 1.62, Spearman 0.62). The first version (GW4–9) had MAE 1.70 vs 1.89 and Spearman 0.56 vs 0.48 against baselines, calibrated by decile, with GKP ranking the weak spot (0.41 vs 0.45). Live (graded GWs): model MAE 1.75 vs baseline 1.84.
 - **MILP:** 6-GW solve about 2 s, decay 0.9, outfield bench weight 0.1, end value 1.5 per banked FT.
   - **Bench goalkeeper = auto-sub cover:** with `OptInput.p_start` (passed by `engine.run` and the chip planner), each (starting GK g, bench GK h) pair adds `(1 − p_start[g]) × xPts[h]` instead of the flat `gk_bench_weight` (0.02). A doubtful starter with a playing backup is valued properly, and a backup who never plays is worth nothing.
   - **Manager preferences** (`prefs.toml` at the repo root, `FPL_PREFS` overrides; `fpl/prefs.py`): `avoid` = FPL web names never bought (`OptInput.banned`, buy = 0; owned players are not force-sold), in the transfer options and the chip planner. `assumptions.avoided` lists them. Currently `avoid = ["Lammens"]` (5 Dec 2026, the manager's call).
@@ -352,7 +352,7 @@ uv run pytest            # offline suite (115 tests); live: uv run pytest -m liv
 FPL_D3=path/to/d3.min.js uv run pytest -m ui   # dashboard page in Chromium (Node playwright + d3@7.9.0)
 uv run ruff check .
 ```
-- `tests/fixtures/` is the GW9 state of entry 1020085 (personal fields stripped).
+- `tests/fixtures/` is the GW9 state of entry 1020085 (personal fields stripped; the entry's public team name remains). `tests/fixtures/dashboard/` is one GW14 `dashboard-data` run, with the team name and rank replaced by placeholders.
 - `tests/test_repo.py` fails if any source or test file is gitignored. An unanchored `data/` rule once hid `src/fpl/data`; the rule is now `/data/`.
 - Every model ships with a backtest; every optimizer constraint ships with a toy test (`tests/test_milp.py`).
 

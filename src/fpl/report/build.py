@@ -9,7 +9,7 @@ selling prices + bank (the optimizer enforces it; the players table marks it).
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -47,6 +47,12 @@ from fpl.ui.dashboard import NEXT_FIXTURES, card_fields
 
 TEMPLATE_EO = 50.0      # top-10k EO at or above this: a template pick
 DIFFERENTIAL_EO = 10.0  # below this: a differential
+TIE_XPTS = 0.5          # options this close (expected points over the horizon) are a tie:
+                        # within model noise, so the dashboard says "your call" (not calibrated)
+FINAL_RUN_HOURS = 3     # the pre-deadline refresh runs this long before the deadline
+FINAL_WINDOW_HOURS = 4  # a run this close to the deadline is the final advice
+CHIP_TIMING_NOTE = ("not backtested: chip and Wildcard weeks are the model's view, "
+                    "not a validated call")
 
 
 @dataclass
@@ -115,7 +121,28 @@ def model_health(features: pd.DataFrame, tm: pd.DataFrame, rules: GameRules,
             else f"GW{min(late)}–{max(late)}"
     risk = bt_risk.coverage(xp, rules, models=bonus_models)
     rows += team_range_rows(risk)
+    rows.append(chip_timing_row())
     return rows, calib, Gate(not reasons, reasons, risk_ok=risk["joint_better"])
+
+
+def chip_timing_row() -> dict:
+    """Chip timing has no backtest yet. Listed so the gap is visible; it does not gate."""
+    return {"model": "Chip timing",
+            "metric": "Wildcard, Bench Boost and Triple Captain weeks vs simple rules",
+            "value": None, "baseline": None, "verdict": "Not backtested", "sample": 0,
+            "test_rounds": "none"}
+
+
+def advice_status(deadline: datetime | None, now: datetime) -> dict:
+    """Final once within FINAL_WINDOW_HOURS of the deadline (the pre-deadline refresh);
+    earlier runs are provisional and may change."""
+    if deadline is None:
+        return {"advice_status": "provisional", "final_run_utc": None, "deadline_utc": None}
+    final_run = deadline - timedelta(hours=FINAL_RUN_HOURS)
+    final = now >= deadline - timedelta(hours=FINAL_WINDOW_HOURS)
+    z = lambda d: d.isoformat().replace("+00:00", "Z")  # noqa: E731
+    return {"advice_status": "final" if final else "provisional",
+            "final_run_utc": z(final_run), "deadline_utc": z(deadline)}
 
 
 def team_range_rows(risk: dict) -> list[dict]:
@@ -158,8 +185,10 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
         feats = minutes_context(feats, mdata.flags)
     health, calib, gate = model_health(feats, tm, rules, prior, mdata)
     out: dict[str, list[dict[str, Any]]] = {"model_health": health, "calibration": calib}
-    now = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+    t_now = datetime.now(UTC)
+    now = t_now.isoformat().replace("+00:00", "Z")
     settings = OptSettings()
+    deadline = next((e.deadline_time for e in b.events if e.id == state.next_gw), None)
     out["assumptions"] = [{
         "model_version": MODEL_VERSION if mdata is not None else MODEL_VERSION_MINUTES_V1,
         "horizon_gws": horizon, "decay": settings.decay,
@@ -168,7 +197,9 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
         "gate": "passed" if gate.passed else "failed: " + "; ".join(gate.reasons),
         "eo_source": (f"top {eo_meta['top_k']:,} overall, {eo_meta['sampled']} sampled, "
                       f"GW{eo_meta['gw']} picks") if eo_meta else "not sampled",
-        "generated_utc": now,
+        "generated_utc": now, "next_gw": state.next_gw,
+        "tie_band": TIE_XPTS, "chip_timing": CHIP_TIMING_NOTE,
+        **advice_status(deadline, t_now),
     }]
     if not gate.passed:
         return out
@@ -221,8 +252,25 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
                        "wildcard_alternatives": []})
     now = [{"chip": r["chip"], "gw": r["best_gw"], "gain": r["gain"]}
            for r in out.get("chip_plan", []) if r.get("now") == "Yes"]
-    ledger.save(ledger.make_entry(res, eo_map, names, chips_now=now), data_dir / "ledger")
+    ledger.save(ledger.make_entry(res, eo_map, names, chips_now=now,
+                                  wildcard=ledger_wildcard(out, state.next_gw)),
+                data_dir / "ledger")
     return out
+
+
+def ledger_wildcard(out: dict, gw: int) -> dict | None:
+    """The engine's Wildcard team when the plan says play it this gameweek, for the review."""
+    sm = (out.get("wildcard_summary") or [{}])[0]
+    rows = out.get("wildcard_squad") or []
+    if sm.get("now") != "Yes" or not rows:
+        return None
+    bench = sorted((r for r in rows if r["role"].startswith("Bench")),
+                   key=lambda r: int(r["role"].split()[-1]))
+    return {"gw": gw, "squad": [int(r["element"]) for r in rows],
+            "lineup": [int(r["element"]) for r in rows if not r["role"].startswith("Bench")],
+            "bench": [int(r["element"]) for r in bench],
+            "captain": next(int(r["element"]) for r in rows if r["role"] == "Captain"),
+            "vice": next(int(r["element"]) for r in rows if r["role"] == "Vice-captain")}
 
 
 def _fmt(ids, names) -> str:
@@ -252,7 +300,7 @@ def _decisions(res: EngineResult, names: dict, eo: dict,
             "next_gw_xpts": round(o.plan.gws[0].xpts - 4 * o.hits, 2),
             "horizon_xpts": round(o.plan.total_xpts, 1),
             "recommended": "Yes" if o.plan is res.best else "",
-            "flags": " · ".join(flags),
+            "flags": " · ".join(flags), "tie": "",
         })
         if risk:
             k = risk[i]
@@ -265,7 +313,27 @@ def _decisions(res: EngineResult, names: dict, eo: dict,
                                   else round(k["p_beat_top10k"], 3)),
                 "pairings": k["pairings"],
             })
+    mark_ties(rows)
     return {"decision": rows}
+
+
+def mark_ties(rows: list[dict]) -> None:
+    """Options within TIE_XPTS of the recommendation (Δ vs roll) are ties: the model can't
+    separate them, so the choice is the manager's. Marks ``tie`` and leads ``flags``."""
+    rec = next((r for r in rows if r["recommended"] == "Yes"), None)
+    if rec is None:
+        return
+    ties = [r for r in rows if r is not rec
+            and abs(r["delta_vs_roll"] - rec["delta_vs_roll"]) <= TIE_XPTS]
+    for r in ties:
+        r["tie"] = "Yes"
+        r["flags"] = " · ".join(x for x in (f"Tie with the recommendation (within {TIE_XPTS})",
+                                            r["flags"]) if x)
+    if ties:
+        rec["tie"] = "Yes"
+        rec["flags"] = " · ".join(x for x in (f"Near-tie: {len(ties)} other option"
+                                              f"{'s' if len(ties) > 1 else ''} within "
+                                              f"{TIE_XPTS}", rec["flags"]) if x)
 
 
 def fixture_ratings(by_fixture: pd.DataFrame) -> pd.DataFrame:
@@ -517,13 +585,17 @@ def _wildcard(joint, state: ManagerState, eo: dict, own: dict, b: Bootstrap,
         "tossups": _fmt([e for e in squad if runs and rate(e) < 0.5], names) if runs else "",
     }]
     alts = []
+    band = max(TIE_XPTS, summary[0]["gap_pts"])
     ranked = sorted(stab["alternatives"], key=lambda a: a["cost"]) if stab else []
     for i, a in enumerate(ranked, start=1):
         def lab(es):
             return ", ".join(f"{names[e]} ({round(100 * rate(e))}%)" if runs else names[e]
                              for e in sorted(es, key=lambda e: names[e]))
         alts.append({"rank": i, "cost": round(a["cost"], 2), "out": lab(a["out"]),
-                     "in": lab(a["in"]), "n_changes": len(a["in"])})
+                     "in": lab(a["in"]), "n_changes": len(a["in"]),
+                     "tie": "Yes" if a["cost"] <= band else ""})
+    summary[0]["ties"] = sum(1 for a in alts if a["tie"])
+    summary[0]["tie_band"] = round(band, 2)
     return {"wildcard_squad": rows, "wildcard_plan": plan_rows, "wildcard_summary": summary,
             "wildcard_alternatives": alts}
 

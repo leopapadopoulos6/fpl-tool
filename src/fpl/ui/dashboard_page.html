@@ -17,6 +17,7 @@
   .hb-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 70ch; }
   .hb-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
   .hb-scroll { overflow-x: auto; min-width: 0; }
+  [data-wc-alts] { min-width: 0; }
   .hb table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
   .hb th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .hb td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
@@ -201,6 +202,12 @@
 
   <section class="hb-card hb-lead" id="transfers" data-model-section>
     <h2>This gameweek</h2>
+    <div class="hb-diffbox" data-advice="final" hidden>
+      <p><b>Final advice for GW<span data-draw="adv-gw-final" data-source="assumptions" data-field="next_gw" data-row="0">—</span></b>, built <span data-draw="adv-built" data-source="assumptions" data-field="generated_utc" data-row="0">—</span>. This is the pre-deadline run; nothing is re-run before the deadline.</p>
+    </div>
+    <div class="hb-diffbox" data-advice="provisional" hidden>
+      <p><b>Provisional.</b> The final run for GW<span data-draw="adv-gw-prov" data-source="assumptions" data-field="next_gw" data-row="0">—</span> is due <b data-draw="adv-final-at" data-source="assumptions" data-field="final_run_utc" data-row="0">—</b>, three hours before the deadline, and may change this. Hold chips and hits until then.</p>
+    </div>
     <p class="hb-lede">
       Recommended: <b data-draw="rec-label" data-source="decision" data-field="label" data-where="recommended=Yes">—</b>
       (in: <span data-draw="rec-in" data-source="decision" data-field="transfers_in" data-where="recommended=Yes">—</span>;
@@ -213,6 +220,7 @@
       Captain <b data-draw="cap" data-source="lineup" data-field="player" data-where="role=Captain">—</b>,
       vice <b data-draw="vice" data-source="lineup" data-field="player" data-where="role=Vice-captain">—</b>.
     </p>
+    <p class="hb-note" data-tie-note hidden><b>Near-tie:</b> <span data-draw="tie-count" data-source="decision" data-field="tie">—</span> within <span data-draw="tie-band" data-source="assumptions" data-field="tie_band" data-row="0">—</span> expected points of the recommendation. The model can't separate options this close, so the choice is yours: they are marked "Tie" in the table.</p>
     <p class="hb-note" data-risk-note hidden><span data-draw="risk-note" data-source="assumptions" data-field="risk_note" data-row="0">—</span></p>
     <p class="hb-note">Δ is in expected points over the planning horizon, later gameweeks weighted down, hits included. A hit is only recommended when it beats the free option by more than the hit hurdle in the assumptions. Flags compare each move with what the overall top 10,000 own.</p>
     <div class="hb-scroll">
@@ -233,7 +241,8 @@
     </div>
     <p class="hb-note" data-xi-only>Line-up shows the starting eleven, captain and bench the engine would pick for that option in the coming gameweek.</p>
     <p class="hb-lede" data-wc-now hidden>Wildcard: the chip plan says play it now, worth
-      <b data-draw="wc-now-gain" data-source="wildcard_summary" data-field="gain" data-row="0">—</b> expected points over not playing it. These options assume no Wildcard. <a href="#wildcard">See the Wildcard squad</a>.</p>
+      <b data-draw="wc-now-gain" data-source="wildcard_summary" data-field="gain" data-row="0">—</b> expected points over not playing it. These options assume no Wildcard. <a href="#wildcard">See the Wildcard squad</a>.
+      Chip timing is not backtested yet: this is the model's view, not a tested call.</p>
     <dialog class="hb-modal" id="option-xi" aria-labelledby="option-xi-title">
       <div class="hb-modal-body">
         <div class="hb-modal-head">
@@ -320,6 +329,7 @@
       Next-best plan: <span data-draw="chips-runner" data-source="chip_summary" data-field="runner_up" data-row="0">—</span>
       (<span data-draw="chips-runner-cost" data-source="chip_summary" data-field="runner_up_cost" data-row="0">—</span>).</p>
     <p class="hb-note">All first-half chips are lost after the gameweek 19 deadline. The plan looks four gameweeks past it so a late Wildcard keeps its value. Doubles and blanks are not announced yet, so late gameweeks will move.</p>
+    <p class="hb-note"><b>Not backtested.</b> Unlike the player forecasts, the chip weeks have not yet been tested against simple rules on past seasons. Treat them as the model's view, not a tested call.</p>
     <div class="hb-scroll">
       <table data-source="chip_plan" data-row-key="chip" aria-label="Chip plan">
         <thead><tr>
@@ -378,7 +388,7 @@
     </div>
     <div data-wc-alts hidden>
       <h3>Close alternatives</h3>
-      <p class="hb-note">The next-best Wildcard squads and what each costs in expected points over the plan (to GW23) against the squad above. Percentages: how often the re-runs picked that player. Anything under about one point is a coin-flip: pick on your own judgement.</p>
+      <p class="hb-note">The next-best Wildcard squads and what each costs in expected points over the plan (to GW23) against the squad above. Percentages: how often the re-runs picked that player. Anything under about one point is a coin-flip: pick on your own judgement. "Tie" marks squads within <span data-draw="wc-tie-band" data-source="wildcard_summary" data-field="tie_band" data-row="0">—</span> expected points, inside the model's noise.</p>
       <div class="hb-scroll">
         <table data-source="wildcard_alternatives" data-row-key="rank" aria-label="Close alternative Wildcard squads">
           <thead><tr>
@@ -386,6 +396,7 @@
             <th data-field="cost" class="num">Cost</th>
             <th data-field="out">Instead of</th>
             <th data-field="in">Take</th>
+            <th data-field="tie">Tie</th>
           </tr></thead>
           <tbody data-draw="wc-alts"></tbody>
         </table>
@@ -447,7 +458,7 @@
 
   <section class="hb-card" id="model-health">
     <h2>Model health</h2>
-    <p class="hb-note">Each model is tested on past gameweeks it had not seen, against a simple baseline (points per match, last three matches, or season averages). Recommendations only appear while the models beat their baselines.</p>
+    <p class="hb-note">Each model is tested on past gameweeks it had not seen, against a simple baseline (points per match, last three matches, or season averages). Recommendations only appear while the models beat their baselines. Chip timing has no backtest yet; it is listed so the gap stays visible.</p>
     <p class="hb-note">Status: <b data-draw="gate" data-source="assumptions" data-field="gate" data-row="0">—</b></p>
     <div class="hb-scroll">
       <table data-source="model_health" data-row-key="model,metric" aria-label="Model health">
@@ -858,7 +869,24 @@
     document.querySelectorAll('[data-review-section]').forEach((s) => { s.hidden = r.status === 'missing'; });
     const a = rowsOf('assumptions')[0];
     document.querySelectorAll('[data-risk-note]').forEach((e) => { e.hidden = !(a && a.risk_note); });
+    const st = a && a.advice_status;
+    document.querySelectorAll('[data-advice]').forEach((e) => { e.hidden = missing || e.dataset.advice !== st; });
+    const ties = rowsOf('decision').filter((x) => x.tie === 'Yes' && x.recommended !== 'Yes').length;
+    document.querySelectorAll('[data-tie-note]').forEach((e) => { e.hidden = missing || !ties; });
     document.querySelectorAll('[data-risk-col], [data-risk-only]').forEach((e) => { e.hidden = !hasRisk(); });
+  });
+  const fmtDT = (iso) => new Intl.DateTimeFormat(undefined, {
+    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+  }).format(new Date(iso));
+  const asmField = (f, fmt) => (el) => { const a = rowsOf('assumptions')[0]; el.textContent = a && a[f] != null ? (fmt ? fmt(a[f]) : String(a[f])) : '—'; };
+  dash.draw('adv-gw-final', asmField('next_gw'));
+  dash.draw('adv-gw-prov', asmField('next_gw'));
+  dash.draw('adv-built', asmField('generated_utc', fmtDT));
+  dash.draw('adv-final-at', asmField('final_run_utc', fmtDT));
+  dash.draw('tie-band', asmField('tie_band'));
+  dash.draw('tie-count', (el) => {
+    const n = rowsOf('decision').filter((x) => x.tie === 'Yes' && x.recommended !== 'Yes').length;
+    el.textContent = n === 1 ? '1 other option is' : `${n} other options are`;
   });
   dash.draw('risk-note', (el) => { const a = rowsOf('assumptions')[0]; el.textContent = a && a.risk_note ? a.risk_note : '—'; });
   dash.onData(() => {
@@ -1038,12 +1066,14 @@
       td(tr, '−' + f1(r.cost), 'num nowrap');
       td(tr, r.out, 'muted');
       td(tr, r.in);
+      td(tr, r.tie === 'Yes' ? 'Tie' : '', 'muted');
     }
   });
   dash.draw('wc-runs', firstField('wildcard_summary', 'runs'));
   dash.draw('wc-later', firstField('wildcard_summary', 'later_gw'));
   dash.draw('wc-beats', firstField('wildcard_summary', 'beats_later'));
   dash.draw('wc-core', firstField('wildcard_summary', 'core'));
+  dash.draw('wc-tie-band', firstField('wildcard_summary', 'tie_band'));
   dash.draw('wc-toss', firstField('wildcard_summary', 'tossups'));
   dash.draw('wc-plan', (tbody) => {
     tbody.replaceChildren();
@@ -1101,8 +1131,8 @@
       tr.dataset.key = encodeURIComponent(r.model) + ',' + encodeURIComponent(r.metric);
       td(tr, r.model, 'nowrap');
       td(tr, r.metric);
-      td(tr, d3.format('.3f')(r.value), 'num');
-      td(tr, d3.format('.3f')(r.baseline), 'num muted');
+      td(tr, r.value == null ? '—' : d3.format('.3f')(r.value), 'num');
+      td(tr, r.baseline == null ? '—' : d3.format('.3f')(r.baseline), 'num muted');
       td(tr, r.verdict, r.verdict.startsWith('Better') ? 'ok' : r.verdict.startsWith('About') ? 'muted' : 'bad');
       td(tr, r.test_rounds, 'wide-only muted');
     }

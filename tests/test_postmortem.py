@@ -154,6 +154,27 @@ def test_wildcard_compared_with_pre_deadline_squad_and_running_total(rules):
     assert yours == sum(pts[x] for x in xi) + pts[13]
 
 
+def test_engine_wildcard_team_is_graded_against_yours(rules):
+    # the engine's Wildcard: p20 in for p11 and p13 captain; it is benched p12 who scores 10
+    pred = {e: 3.0 for e in POSITIONS}
+    pts = {e: 2 for e in POSITIONS} | {20: 10, 13: 6}
+    e = entry(pred, lineup=XI, bench=BENCH)
+    e["wildcard"] = {"gw": 11, "lineup": [1, 3, 4, 5, 8, 9, 10, 20, 13, 14, 15],
+                     "bench": [2, 6, 7, 12], "captain": 13, "vice": 14,
+                     "squad": [*range(1, 11), 12, 13, 14, 15, 20]}
+    r = review_gw(e, live(pts), picks(XI, BENCH, 14, 13, chip="wildcard"), [],
+                  POSITIONS, NAMES, TEAMS, rules)
+    ew = next(d for d in r["decisions"] if d["option"] == "Engine's Wildcard team")
+    assert ew["points"] == sum(pts[x] for x in e["wildcard"]["lineup"]) + pts[13]
+    yours = r["summary"]["your_points"]
+    assert yours == sum(pts[x] for x in XI) + pts[14]
+    assert ew["verdict"] == ("better than yours" if ew["points"] > yours else "worse than yours")
+    # no wildcard stored (older entries): no row
+    del e["wildcard"]
+    r = review_gw(e, live(pts), picks(XI, BENCH, 14, 13), [], POSITIONS, NAMES, TEAMS, rules)
+    assert not any(d["option"] == "Engine's Wildcard team" for d in r["decisions"])
+
+
 def test_old_entry_rebuilds_option_teams_and_tracks_transfer_running_total(rules):
     pred = {e: 3.0 for e in POSITIONS} | {20: 5.0}
     opt = {"label": "1 transfer", "in": [20], "out": [12], "hits": 0, "delta_vs_roll": 1.0}

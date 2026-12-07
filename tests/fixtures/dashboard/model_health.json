@@ -88,5 +88,14 @@
   "verdict": "Worse than baseline",
   "sample": 3000,
   "test_rounds": "GW4–13"
+ },
+ {
+  "model": "Chip timing",
+  "metric": "Wildcard, Bench Boost and Triple Captain weeks vs simple rules",
+  "value": null,
+  "baseline": null,
+  "verdict": "Not backtested",
+  "sample": 0,
+  "test_rounds": "none"
  }
 ]

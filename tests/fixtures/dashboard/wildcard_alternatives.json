@@ -3,35 +3,40 @@
   "rank": 1,
   "cost": 0.34,
   "out": "Hill (50%), Verbruggen (20%)",
-  "in": "Martinez (50%), Muharemovi\u0107 (50%)",
-  "n_changes": 2
+  "in": "Martinez (50%), Muharemović (50%)",
+  "n_changes": 2,
+  "tie": "Yes"
  },
  {
   "rank": 2,
   "cost": 0.35,
   "out": "Isak (60%)",
   "in": "Calvert-Lewin (20%)",
-  "n_changes": 1
+  "n_changes": 1,
+  "tie": "Yes"
  },
  {
   "rank": 3,
   "cost": 0.38,
   "out": "Jacquet (20%)",
   "in": "Hall (10%)",
-  "n_changes": 1
+  "n_changes": 1,
+  "tie": "Yes"
  },
  {
   "rank": 4,
   "cost": 0.39,
   "out": "Jacquet (20%), McGinn (50%), Verbruggen (20%)",
-  "in": "Gomez (30%), Martinez (50%), Muharemovi\u0107 (50%)",
-  "n_changes": 3
+  "in": "Gomez (30%), Martinez (50%), Muharemović (50%)",
+  "n_changes": 3,
+  "tie": "Yes"
  },
  {
   "rank": 5,
   "cost": 0.43,
   "out": "Hill (50%), Rudoni (50%)",
-  "in": "Enciso (30%), Muharemovi\u0107 (50%)",
-  "n_changes": 2
+  "in": "Enciso (30%), Muharemović (50%)",
+  "n_changes": 2,
+  "tie": "Yes"
  }
 ]

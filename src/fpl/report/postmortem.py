@@ -335,8 +335,16 @@ def review_gw(entry: dict[str, Any], live: dict[str, Any], picks: dict[str, Any]
                         run_tot += later[g]["your_points"] - team_points(
                             xi2, tt["captain"], None, lp, lm)
             label = "Wildcard" if chip == "wildcard" else "Free Hit"
-            row("Chip", label, "your team vs your pre-deadline 15 (model's XI, no transfers)",
+            row("Chip", label, "your team minus your pre-deadline 15 without the chip "
+                "(model's XI, no transfers)",
                 your_points - pre_pts, "gain" if your_points > pre_pts else "loss", run_tot)
+    ewc = entry.get("wildcard")
+    if ewc and int(ewc.get("gw", gw)) == gw:
+        e_xi = autosub([int(e) for e in ewc["lineup"]], [int(e) for e in ewc["bench"]], mins,
+                       positions, rules)
+        e_pts = team_points(e_xi, int(ewc["captain"]), int(ewc["vice"]), pts, mins)
+        row("Chip", "Engine's Wildcard team", "the engine's 15, XI and captain as published "
+            "(this gameweek only)", e_pts, _cmp(e_pts, your_points))
     for c in entry.get("chips_now") or []:
         if c.get("chip") == CHIP_LABELS.get(chip or ""):
             row("Chip", f"Planner: play {c['chip']} now", f"forecast gain {c.get('gain')}",

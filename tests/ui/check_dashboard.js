@@ -219,6 +219,25 @@ async function checkLayout(page, label) {
       });
       assert.ok(risk.note && risk.cols, `${tag}: near-tie note follows the data; range columns ${JSON.stringify(risk)}`);
       assert.strictEqual(risk.cells, risk.heads, `${tag}: options table cells line up with headers`);
+      // advice status: exactly the banner the data names; the tie note when an option ties
+      const adv = await page.evaluate(() => {
+        const a = (window.__dash.data.assumptions || [])[0] || {};
+        const shown = [...document.querySelectorAll('[data-advice]')].filter((e) => !e.hidden).map((e) => e.dataset.advice);
+        const ties = (window.__dash.data.decision || []).filter((r) => r.tie === 'Yes' && r.recommended !== 'Yes').length;
+        const tn = document.querySelector('[data-tie-note]');
+        const flags = [...document.querySelectorAll('#transfers [data-draw=decision] tr')].map((tr) => tr.textContent);
+        const health = [...document.querySelectorAll('[data-draw=health] tr')].find((tr) => tr.textContent.includes('Chip timing'));
+        return { shown, want: a.advice_status, final: document.querySelector('[data-draw=adv-final-at]').textContent,
+                 tieShown: !tn.hidden, ties, tieText: tn.textContent,
+                 tieFlags: flags.filter((t) => t.includes('Tie with the recommendation')).length,
+                 health: health ? health.textContent : '' };
+      });
+      assert.deepStrictEqual(adv.shown, [adv.want], `${tag}: advice banner ${JSON.stringify(adv)}`);
+      if (adv.want === 'provisional') assert.ok(adv.final && adv.final !== '—', `${tag}: final run time shown`);
+      assert.strictEqual(adv.tieShown, adv.ties > 0, `${tag}: tie note follows the data`);
+      assert.strictEqual(adv.tieFlags, adv.ties, `${tag}: tie flags in the options table`);
+      if (adv.ties) assert.ok(adv.tieText.includes(`${adv.ties} other option`), `${tag}: tie count ${adv.tieText}`);
+      assert.ok(adv.health.includes('Not backtested') && adv.health.includes('—'), `${tag}: chip timing health row`);
       // the lede button opens the recommended option, which is the Squad section's Engine's pick
       await page.click('#transfers [data-option-xi="rec"]');
       await page.waitForTimeout(150);
@@ -265,6 +284,8 @@ async function checkLayout(page, label) {
                  wantNew: sq.filter((x) => x.kept === 'New').length, tableRows: sec.querySelectorAll('[data-draw=wc-table] tr').length,
                  planRows: sec.querySelectorAll('[data-draw=wc-plan] tr').length, planWant: (window.__dash.data.wildcard_plan || []).length,
                  altRows: sec.querySelectorAll('[data-draw=wc-alts] tr').length, altWant: (window.__dash.data.wildcard_alternatives || []).length,
+                 altTies: [...sec.querySelectorAll('[data-draw=wc-alts] tr')].filter((tr) => tr.lastChild.textContent === 'Tie').length,
+                 altTieWant: (window.__dash.data.wildcard_alternatives || []).filter((x) => x.tie === 'Yes').length,
                  altsShown: !sec.querySelector('[data-wc-alts]').hidden, robust: !sec.querySelector('[data-wc-robust]').hidden,
                  stab: sec.querySelectorAll('.hb-pc-stab').length, stabWant: sq.filter((x) => x.pick_rate != null).length,
                  runs: (window.__dash.data.wildcard_summary[0] || {}).runs || 0,
@@ -281,6 +302,7 @@ async function checkLayout(page, label) {
       assert.strictEqual(r.tableRows, 15, `${tag}: squad table`);
       assert.strictEqual(r.planRows, r.planWant, `${tag}: plan table`);
       assert.strictEqual(r.altRows, r.altWant, `${tag}: alternatives table`);
+      assert.strictEqual(r.altTies, r.altTieWant, `${tag}: tie labels on alternatives`);
       assert.strictEqual(r.altsShown, r.altWant > 0, `${tag}: alternatives shown when there are any`);
       assert.strictEqual(r.robust, r.runs > 0, `${tag}: robustness note shown when re-runs exist`);
       assert.strictEqual(r.stab, r.stabWant, `${tag}: pick-rate tags on cards`);

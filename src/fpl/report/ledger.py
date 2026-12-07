@@ -29,9 +29,11 @@ MIN_P_START = 0.05
 
 
 def make_entry(res: Any, eo: dict[int, float], names: dict[int, str],
-               chips_now: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+               chips_now: list[dict[str, Any]] | None = None,
+               wildcard: dict[str, Any] | None = None) -> dict[str, Any]:
     """``chips_now``: chip-plan rows the planner says to play this gameweek (post-GW review
-    grades the advice). Each option also stores its own XI/captain/bench."""
+    grades the advice). Each option also stores its own XI/captain/bench. ``wildcard``: the
+    engine's Wildcard team (squad, lineup, bench, captain, vice) when it says play it now."""
     g = res.best.gws[0]
     gw = g.gw
     rec = next(o for o in res.options if o.plan is res.best)
@@ -49,6 +51,7 @@ def make_entry(res: Any, eo: dict[int, float], names: dict[int, str],
                      "captain": o.plan.gws[0].captain, "vice": o.plan.gws[0].vice}
                     for o in res.options],
         "chips_now": chips_now or [],
+        "wildcard": wildcard,
         "captain": g.captain, "vice": g.vice, "template_captain": template,
         "lineup": g.lineup, "bench": g.bench,
         "names": {str(p): names[p] for p in set(g.lineup + g.bench + rec.transfers_in
