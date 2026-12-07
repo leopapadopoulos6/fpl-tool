@@ -51,6 +51,8 @@ def test_publish_keeps_branch_at_one_commit(tmp_path):
     subprocess.run(["git", "init", "-q", "-b", "data", str(wt)], check=True)
     subprocess.run(["git", "-C", str(wt), "remote", "add", "origin", str(remote)], check=True)
     env = ["-c", "user.name=t", "-c", "user.email=t@t"]
+    for k, v in (("user.name", "t"), ("user.email", "t@t")):  # publish() commits here too
+        subprocess.run(["git", "-C", str(wt), "config", k, v], check=True)
     (wt / "raw").mkdir()
     (wt / "raw" / "a.txt").write_text("snapshot")
     subprocess.run(["git", "-C", str(wt), *env, "add", "raw"], check=True)
