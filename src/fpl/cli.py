@@ -365,7 +365,9 @@ def dashboard_data(
     eo_sample: Annotated[int, typer.Option(help="Top-10k entries to sample (0 = reuse)")] = 500,
     chips: Annotated[bool, typer.Option(help="Run the chip planner (~2 min)")] = True,
     wc_runs: Annotated[int, typer.Option(
-        help="Bootstrap re-runs of the Wildcard squad (pick rates); 0 = none")] = 10,
+        help="Bootstrap re-runs (Wildcard pick rates, option ties); 0 = none")] = 10,
+    final: Annotated[bool, typer.Option(
+        help="This is the scheduled pre-deadline run: mark the advice final")] = False,
 ) -> None:
     """Write every dashboard dataset as JSON: current state, and (if the backtest gate
     passes) decisions, line-up, captaincy, plan, players, fixtures and chip gains."""
@@ -386,7 +388,8 @@ def dashboard_data(
         with console.status("backtests, forecast, optimizer, chips..."):
             data.update(build(ctx.bootstrap, ctx.fixtures, pm, tm, ctx.state, ctx.rules,
                               get_settings().data_dir, eo, meta, chips=chips,
-                              squad_rows=data["squad"], wc_runs=wc_runs))
+                              squad_rows=data["squad"], wc_runs=wc_runs,
+                              final=final))
         gate = data["assumptions"][0]["gate"]
         console.print(f"backtest gate: {gate}")
         reviews, posts, pending = _reviews(ctx, pm, offline)

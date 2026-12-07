@@ -129,3 +129,17 @@ def test_fit_bonus_draw_learns_goals_earn_bonus():
     assert list(m.classes) == [0, 1, 2, 3]
     assert m.coef[3, m.cols.index("goals")] > m.coef[0, m.cols.index("goals")]
     assert fit_bonus_draw(train.assign(bonus=0)) is None
+
+
+def test_xrate_baseline_uses_rates_minutes_and_position_remainder(rules):
+    from fpl.backtest.xpts import xrate_baseline
+    train = pd.DataFrame({"position": ["MID", "MID", "DEF"], "minutes": [90, 0, 90],
+                          "goals_scored": [1, 0, 0], "assists": [0, 0, 0],
+                          "total_points": [8, 0, 7]})
+    # MID remainder per appearance: 8 - 2 (app) - 5 (goal) = 1; DEF: 7 - 2 = 5
+    test = pd.DataFrame({"position": ["MID", "DEF", "MID"],
+                         "prior_appear_rate": [1.0, 1.0, 0.0], "prior_60_rate": [1.0, 0.5, 0.0],
+                         "minutes_last3": [90.0, 90.0, 0.0], "prior_xg90": [0.4, 0.0, None],
+                         "prior_xa90": [0.2, 0.1, None]})
+    got = xrate_baseline(train, test, rules)
+    assert np.allclose(got, [2 + 5 * 0.4 + 3 * 0.2 + 1, 2 * 0.5 + 0.5 + 3 * 0.1 + 5, 0.0])

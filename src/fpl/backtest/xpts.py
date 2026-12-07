@@ -5,8 +5,12 @@ last-season prior, minutes model, shrunk rates, bonus model), then every relevan
 fixture in g is predicted and compared with the actual FPL points.
 
 Baselines: ``ppm`` (season-to-date points per match, all matches) and ``last3`` (mean
-points over the last three matches). Raw points are used only as baselines and targets,
-never as model inputs.
+points over the last three matches) gate the model. ``xrate`` is a stronger, report-only
+baseline from underlying rates: appearance points from the player's prior appearance and
+60-minute rates, goals and assists from his raw season xG/xA per 90 times his mean minutes
+over the last three matches, plus his position's average other points per appearance (clean
+sheets, bonus, DefCon, saves, cards) on earlier rounds. Raw points are used only as
+baselines and targets, never as model inputs.
 """
 
 from __future__ import annotations
@@ -62,6 +66,7 @@ def predictions(features: pd.DataFrame, team_matches: pd.DataFrame, rules: GameR
         xp["actual"] = test["total_points"].to_numpy()
         xp["ppm"] = test["ppm"].fillna(0).to_numpy()
         xp["last3"] = test["last3"].fillna(0).to_numpy()
+        xp["xrate"] = xrate_baseline(tr, test, rules)
         thr = test["position"].map(DEFCON_THRESHOLD).fillna(10_000).to_numpy()
         dc = test["cbit"].where(test["position"] == "DEF", test["cbirt"]).to_numpy()
         xp["dc_hit"] = (dc >= thr).astype(int)
@@ -70,9 +75,34 @@ def predictions(features: pd.DataFrame, team_matches: pd.DataFrame, rules: GameR
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
 
+def xrate_baseline(train: pd.DataFrame, test: pd.DataFrame, rules: GameRules) -> np.ndarray:
+    """Points from raw underlying rates (see module docstring); no lookahead: ``train`` holds
+    earlier rounds only and the per-player features are prior-only."""
+    def pts(d: pd.DataFrame, stat: str) -> np.ndarray:
+        return d["position"].map(lambda p: rules.points(stat, p)).to_numpy(dtype=float)
+
+    played = train[train["minutes"] > 0]
+    app = np.where(played["minutes"] >= 60, 2.0, 1.0)
+    other = (played["total_points"].to_numpy() - app - pts(played, "goals_scored")
+             * played["goals_scored"].to_numpy() - pts(played, "assists")
+             * played["assists"].to_numpy())
+    per_app = pd.Series(other, index=played.index).groupby(played["position"]).mean()
+    p_app = test["prior_appear_rate"].fillna(0).to_numpy()
+    p60 = test["prior_60_rate"].fillna(0).to_numpy()
+    mins = test["minutes_last3"].fillna(0).to_numpy() / 90
+    xg = test["prior_xg90"].fillna(0).clip(upper=1.5).to_numpy()
+    xa = test["prior_xa90"].fillna(0).clip(upper=1.0).to_numpy()
+    return (2 * p60 + (p_app - p60) + mins * (pts(test, "goals_scored") * xg
+            + pts(test, "assists") * xa)
+            + p_app * test["position"].map(per_app).fillna(0).to_numpy())
+
+
+PREDICTORS = (("model", "xpts"), ("ppm", "ppm"), ("last3", "last3"), ("xrate", "xrate"))
+
+
 def score(pred: pd.DataFrame, top_k: int = 20) -> pd.DataFrame:
     rows = []
-    for name, col in (("model", "xpts"), ("ppm", "ppm"), ("last3", "last3")):
+    for name, col in (p for p in PREDICTORS if p[1] in pred.columns):
         err = pred[col] - pred["actual"]
         topk = (pred.sort_values(col, ascending=False).groupby("round").head(top_k)
                 .groupby("round")["actual"].mean().mean())
@@ -87,7 +117,7 @@ def score(pred: pd.DataFrame, top_k: int = 20) -> pd.DataFrame:
 def by_position(pred: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for pos, d in pred.groupby("position"):
-        for name, col in (("model", "xpts"), ("ppm", "ppm"), ("last3", "last3")):
+        for name, col in (p for p in PREDICTORS if p[1] in d.columns):
             rows.append({"position": pos, "predictor": name,
                          "mae": float((d[col] - d["actual"]).abs().mean()),
                          "spearman": float(spearmanr(d[col], d["actual"]).statistic),

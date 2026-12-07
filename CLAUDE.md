@@ -108,8 +108,7 @@ src/fpl/
                        (apply_captain_hurdle keeps the top-10k majority captain unless beaten
                        by 1 xPt); captaincy() simulation; team_risk() (each option's points
                        range and gain on the top-10k average), pairings(), risk_note()
-  chips/planner.py     single-chip scan (superseded on the dashboard)
-  chips/joint.py       plan_joint(): WC/BB/TC timed together by coordinate search over fixed-chip
+  chips/joint.py       CHIP_LABEL; plan_joint(): WC/BB/TC timed together by coordinate search over fixed-chip
                        solves, horizon GW19+4; marginal gain per chip per GW
   backtest/            team_strength.py, minutes.py, xpts.py (predictions(..., rate_prior_fn)),
                        team_risk.py (team-total range coverage + CRPS, shared score vs independent),
@@ -133,6 +132,8 @@ scripts/research/      history-prior research: build_events.py (neutral events -
 tests/                 offline suite (+ tests/history/), fixtures in tests/fixtures (GW9 state;
                        dashboard/ = one dashboard-data run); tests/ui = browser checks (-m ui)
 .github/workflows/snapshot.yml   daily + pre-deadline snapshots to the data branch (needs main)
+.github/workflows/ci.yml         ruff + offline pytest + dashboard browser checks on every push
+ops/refresh_prompt.md  canonical prompt of the scheduled refresh tasks (daily and pre-deadline)
 docs/HANDOFF.md        session handoff: decisions, status, next steps
 ```
 Data flow:
@@ -243,7 +244,7 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - **Options:** forced first-GW transfer counts plus no-good cuts on the **moves** (buys and sells, `exclude_first_gw_moves`), so the same purchase for a different sale is its own option (e.g. Dubravka → Lammens vs Raya → Lammens).
   - **Chip-aware horizon:** `report/build` runs the joint chip plan first and fixes its Bench Boost and Triple Captain weeks (within `PLAN_CHIP_WINDOW` = 8 GWs) into every option's solve, stretching the horizon to reach them. `assumptions.chips_in_plan` and `horizon_gws` record it. The Wildcard is not fixed; it stays the planner's "play now" signal.
 - **Chips:** `chips/joint.py` takes about 6–8 minutes per run on real data; `report/build._chips` solves it at `mip_gap` 0.001 (was 0.005, which let the Wildcard squad change between runs by up to ~2.7 xPts) and re-solves the chosen weeks exactly. Chip timing uses **no weekly discount** (`CHIP_DECAY = 1.0`): the 0.9 decay is for transfer decisions, and on a chip that can be held it biased every chip toward the current GW (it called a GW11 Triple Captain that was no better than GW15 and worse than GW16). Chip gains are undiscounted expected points; `assumptions.chip_decay` records it. The exact joint MILP (`OptInput.chip_search`) is correct on toys but has a 13% gap after 300 s at real size, so it isn't used.
-- **Gate** (`report/build.model_health`): xPts must beat both baselines on MAE and Spearman, and P(start) must beat its baselines. On failure the manifest `remove` list takes model datasets off the dashboard.
+- **Gate** (`report/build.model_health`): xPts must beat both baselines (`ppm`, `last3`) on MAE and Spearman, and P(start) must beat its baselines. A stronger report-only baseline, `xrate` (`backtest/xpts.xrate_baseline`: raw season xG/xA per 90 × recent minutes + appearance rates + the position's average other points per appearance), is shown too: on 2026-27 GW4–14 (4,850 predictions) the model's MAE is 1.62 vs 1.77 and Spearman 0.62 vs 0.51. On failure the manifest `remove` list takes model datasets off the dashboard.
 - **Same-match correlation (team range):** xPts, the MILP and every recommendation use **expected** points, which add up whatever the correlation, so starting players on both sides of a match (a hedge) or a keeper and defender of one team (a stack) costs nothing on average. Correlation only changes the spread.
   - `models/xpts.simulate_joint` draws one score per match: each player's goals as in `simulate`, the team's other goals ~ Poisson(max(λ_for − Σ player rates, 0)), assists thinned from team goals, clean sheet = 60+ minutes and the opponent scored 0, goals conceded from the opponent's draw. Each player's mean matches `simulate` (test), and opposite sides come out negatively correlated (GKP v opposing FWD about −0.6, DEF about −0.4).
   - `engine.team_risk` gives every option's first-GW plan (captain and chip included, no auto-subs) its 10–90% range (`p10`, `p90`, plus `p10_independent`/`p90_independent`), `vs_top10k` (expected gain on the top-10k average, Σ EO%/100 × points over players with EO ≥ 1%) and `p_beat_top10k`. All options share the same draws.
@@ -255,7 +256,7 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
     | Bonus, saves and cards at their means | 0.72 | 0.70 | 7.10 | 7.01 |
     | Drawn | **0.80** | 0.78 | 7.08 | 6.95 |
 
-    The target coverage is 0.80. Drawing the three fixed the ranges being too narrow, but the shared score is still worse on CRPS in 7 of 9 rounds. `Gate.risk_ok` is false. The likely cause is the missing bonus cap: shared clean sheets hand both stacked defenders bonus together.
+    The target coverage is 0.80. Drawing the three fixed the ranges being too narrow, but the shared score is still worse on CRPS in 7 of 9 rounds. `Gate.risk_ok` is false. The missing three-bonus-per-match cap is **not** the cause: a cap (rank within each match per draw) was built and tested on 7 Dec 2026 and changed CRPS from 7.017 to 7.025 (independent 6.82), so it was reverted. The cause is still open.
   - **Near-tie note** (`engine.risk_note`, `assumptions.risk_note`): only when `risk_ok`. Among options within `HIT_HURDLE` of the recommendation, it names one with a better chance of beating the top-10k average this week. It never changes the recommendation. Currently off (`assumptions.team_range` says so).
   - On the GW12 squad the pairings (Raya and Gabriel v Haaland, Van Hecke v Le Fée, Raya + Gabriel) nearly cancel: range 38–69 vs 37–68 independent (before drawing bonus, saves and cards). For GW13, with them drawn, the roll option's range is 33–71.
   - `engine.captaincy` uses the same draws (with `Forecast.bonus_draw`): for GW13, Haaland's p10–p90 is 2–13 with a 17% chance of 10+.
@@ -283,7 +284,10 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - **`squad` state fields:** slot, role, `is_new` (a transfer already made takes the sold player's slot), `armband` (from `ManagerState.captain`/`vice`), `team_color(2)`, `next_opp`, prices, availability, news, price status, `next_fixtures`.
   - **`squad` model fields** (merged in by `report/build.build(squad_rows=…)` only when the gate passes): `xpts_next`, `p_start`, `eo_top10k`, `next_diff`, `next5_diff`, `rec_role` (Captain / Vice-captain / Starting / Bench n / Sell) and `rec_swap`.
   - **`lineup`** also carries the card fields plus `is_new` and `replaces`.
-  - **`decision`** also carries `p10`, `p90`, `p10_independent`, `p90_independent`, `vs_top10k`, `p_beat_top10k` (null without EO) and `pairings` (text: who faces whom, who shares a clean sheet).
+  - **`decision`** also carries `p10`, `p90`, `p10_independent`, `p90_independent`, `vs_top10k`, `p_beat_top10k` (null without EO), `pairings` (text: who faces whom, who shares a clean sheet), `beat_share` and `tie`.
+  - **Ties** (`report/build.beat_shares`, `mark_ties`, 7 Dec 2026): every option's first-GW-onward plan is re-scored on the `WC_RUNS` bootstrap forecasts (`plan_score`: same squads, XIs, captains and chips, only the xPts change). `beat_share` = share of re-runs in which the recommendation beats that option. Below `TIE_SHARE` (0.8) the option is a tie (`tie` text: "Tie (recommendation ahead in N% of re-runs)"; the recommended row says "Near-tie with N other option(s)"). Without re-runs (`--wc-runs 0`) a tie is |Δ − Δrec| ≤ `TIE_XPTS` (0.5). `assumptions.tie_rule` states which rule applied. Wildcard alternatives are ties when `cost` ≤ max(`TIE_XPTS`, `gap_pts`).
+  - **Advice status** (`report/build.advice_status`): `assumptions.advice_status` is `final` only when `dashboard-data --final` is passed (the pre-deadline routine does), else `provisional`; also `run_kind`, `final_run_utc` (deadline − `FINAL_RUN_HOURS` = 3), `deadline_utc`, `generated_utc`, `next_gw`, `commit` (short git hash of the code that built it). The page shows a third state, **missed**, when the advice is provisional and `final_run_utc` passed more than 30 minutes ago (the pre-deadline run failed or was not booked).
+  - **Chip timing is not backtested:** `model_health` carries a "Chip timing — Not backtested" row (`chip_timing_row`, never gates) and `assumptions.chip_timing` says so; the chip and Wildcard sections repeat it.
   - **`option_lineups`**: the same rows for **every** option in `decision` (key `option,element`; `option` matches `decision.option`, plus `option_label`, `recommended`), built by `report/build._xi_rows` from each `Option.plan.gws[0]`. The recommended option's rows equal `lineup`. `engine.apply_captain_hurdle` applies the captain hurdle to every option's first GW.
   - **`wildcard_*`** (`report/build._wildcard`, from the joint plan `_chips` already solves; empty when it has no Wildcard): `wildcard_squad` (key `element`, the Wildcard week's 15 as `_xi_rows` card rows plus `kept`, `price_m` = selling price if kept else current price, `next6_xpts`, `wc_gw`), `wildcard_plan` (key `gw`, the joint plan from the Wildcard week on: chip, moves, hits, captain, xPts, bank, Bench Boost bench), `wildcard_summary` (one row: week, `now`, gain and next-best week from `chip_plan`, squad cost, bank after, sold/bought/kept, captain, vice, TC/BB weeks, gap, `gap_pts`, `runs`, `beats_later`/`later_gw`, `core`, `tossups`), `wildcard_alternatives` (key `rank`: the next `WC_ALTERNATIVES` = 5 squads by no-good cuts, `cost` in xPts against the best, out/in with pick rates).
   - **Wildcard stability** (`report/build._wildcard_stability`, 5 Dec 2026, after the manager saw the "best" squad change between runs): the chosen chip weeks are re-solved exactly (`EXACT`: gap 0.05%, ≈ 0.3 xPts); `OptInput.exclude_squads` lists the next-best squads; `WC_RUNS` (= `dashboard-data --wc-runs`, default 10) bootstrap re-runs (`pipeline.forecast(boot=rng)`: player rates and bonus refitted on each player's matches resampled with replacement, team strength on each team's; minutes and flags unchanged; seeds 1..N) give each squad player's `pick_rate` → `stability` Core ≥ 0.8 / Likely ≥ 0.5 / Toss-up, and how often the Wildcard week beats the next-best free week. First study (GW14): the next five squads were all within 0.3 xPts over GW14–23 (inside solver precision), so individual picks are ties; see HANDOFF for the core/toss-up result.
@@ -301,11 +305,13 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   6. saves `ledger/gwNN`;
   7. checks follow-up runs: **routine sessions have no `create_trigger` tool**, so they can't book runs. The summary says when no pre-deadline run is booked for a deadline within 27 h, or when a review is pending (`manifest.review_pending`);
   8. leads its push summary with a newly graded (or newly final) gameweek review, then the coming gameweek's decision.
-- **Pre-deadline refreshes are booked in advance from an interactive session** (one-shot routines "FPL pre-deadline refresh GW<n>", deadline − 3 h, the routine prompt plus "This run is a pre-deadline refresh."). GW12–GW19 were booked on 27 Nov 2026. **Book GW20 onwards** once those deadlines are published and within reach.
+- **Pre-deadline refreshes are booked in advance from an interactive session** (one-shot routines "FPL pre-deadline refresh GW<n>", deadline − 3 h, the routine prompt plus "This run is a pre-deadline refresh."). GW12–GW19 were booked on 27 Nov 2026 and GW20–23 on 7 Dec 2026. **Book GW24 onwards** (deadline 2027-02-06 13:30 UTC) in January. Pre-deadline runs pass `--final`.
+- **The routine prompt is versioned in `ops/refresh_prompt.md`.** Change it there first, then update every scheduled task (daily and each pre-deadline one) from an interactive session with `update_trigger`. Its follow-up check now warns 7 days ahead when the next deadline has no pre-deadline run.
 
   It prefers `main` once `main` contains `src/fpl/report/ledger.py`.
 - **Ledger:**
-  - The store keeps `ledger/gwNN` for GW10 (reconstructed with `build_state(next_gw=10)`), GW11 and GW12. The last refresh before a deadline wins.
+  - The store keeps `ledger/gwNN` from GW10 (reconstructed with `build_state(next_gw=10)`) onwards. The last refresh before a deadline wins.
+  - `wildcard` (since 7 Dec 2026, `report/build.ledger_wildcard`): the engine's Wildcard team when it said "play now"; the review grades it as "Engine's Wildcard team". The GW14 entry's `wildcard` was patched by hand with the 05:39 squad the manager acted on (its `source` field says so).
   - Entries (`report/ledger.make_entry`) hold the recommendation, every option's in/out **and its XI/captain/bench**, `chips_now` (chip-plan rows marked "play now"), our XI/captain, the template captain, and every player's predicted xPts and start chance. Entries before 23 Nov 2026 lack the option XIs and `chips_now`; the review rebuilds option teams from the predictions.
 - **Post-gameweek review** (`report/postmortem.py`, `fpl review --gw N`):
   - **When:** `cli.review_status` grades a GW **provisionally** once every fixture is (provisionally) finished and `event-status` shows bonus added for every day. It is **final** once FPL sets `data_checked`. If the current GW has finished but bonus isn't added yet, `manifest.review_pending` holds its number, so the routine can book a later run.
@@ -348,10 +354,11 @@ uv run fpl history report             # print COVERAGE.md
 
 ## How to test
 ```bash
-uv run pytest            # offline suite (115 tests); live: uv run pytest -m live
+uv run pytest            # offline suite; live: uv run pytest -m live
 FPL_D3=path/to/d3.min.js uv run pytest -m ui   # dashboard page in Chromium (Node playwright + d3@7.9.0)
 uv run ruff check .
 ```
+- CI (`.github/workflows/ci.yml`) runs all three on every push, with Playwright 1.63.0 and d3 7.9.0 from npm.
 - `tests/fixtures/` is the GW9 state of entry 1020085 (personal fields stripped; the entry's public team name remains). `tests/fixtures/dashboard/` is one GW14 `dashboard-data` run, with the team name and rank replaced by placeholders.
 - `tests/test_repo.py` fails if any source or test file is gitignored. An unanchored `data/` rule once hid `src/fpl/data`; the rule is now `/data/`.
 - Every model ships with a backtest; every optimizer constraint ships with a toy test (`tests/test_milp.py`).

@@ -227,13 +227,15 @@ async function checkLayout(page, label) {
         const tn = document.querySelector('[data-tie-note]');
         const flags = [...document.querySelectorAll('#transfers [data-draw=decision] tr')].map((tr) => tr.textContent);
         const health = [...document.querySelectorAll('[data-draw=health] tr')].find((tr) => tr.textContent.includes('Chip timing'));
-        return { shown, want: a.advice_status, final: document.querySelector('[data-draw=adv-final-at]').textContent,
+        const late = a.advice_status === 'provisional' && Date.now() > Date.parse(a.final_run_utc) + 30 * 60 * 1000;
+        return { shown, want: late ? 'missed' : a.advice_status,
+                 final: document.querySelector(late ? '[data-draw=adv-final-missed]' : '[data-draw=adv-final-at]').textContent,
                  tieShown: !tn.hidden, ties, tieText: tn.textContent,
-                 tieFlags: flags.filter((t) => t.includes('Tie with the recommendation')).length,
+                 tieFlags: flags.filter((t) => t.includes('Tie (')).length,
                  health: health ? health.textContent : '' };
       });
       assert.deepStrictEqual(adv.shown, [adv.want], `${tag}: advice banner ${JSON.stringify(adv)}`);
-      if (adv.want === 'provisional') assert.ok(adv.final && adv.final !== '—', `${tag}: final run time shown`);
+      if (adv.want !== 'final') assert.ok(adv.final && adv.final !== '—', `${tag}: final run time shown`);
       assert.strictEqual(adv.tieShown, adv.ties > 0, `${tag}: tie note follows the data`);
       assert.strictEqual(adv.tieFlags, adv.ties, `${tag}: tie flags in the options table`);
       if (adv.ties) assert.ok(adv.tieText.includes(`${adv.ties} other option`), `${tag}: tie count ${adv.tieText}`);
@@ -324,6 +326,23 @@ async function checkLayout(page, label) {
       pill: document.querySelector('.hb-nav a[href="#wildcard"]').hidden,
       now: [...document.querySelectorAll('[data-wc-now]')].every((e) => e.hidden), errors: window.__dash.errors }));
     assert.deepStrictEqual(r, { sec: true, pill: true, now: true, errors: [] }, 'no Wildcard: section, pill and note hidden');
+    await ctx.close();
+  }
+
+  // --- advice banner: final, provisional (final run still ahead) and missed (final run overdue)
+  {
+    const { ctx, page } = await open(browser, { ...devices['iPhone 13'] });
+    const states = [];
+    for (const [status, offsetH] of [['final', -1], ['provisional', 5], ['provisional', -2]]) {
+      states.push(await page.evaluate(([status, offsetH]) => {
+        const a = { ...window.__dash.data.assumptions[0], advice_status: status,
+                    final_run_utc: new Date(Date.now() + offsetH * 3600e3).toISOString() };
+        window.__dash.setData('assumptions', [a]);
+        return [...document.querySelectorAll('[data-advice]')].filter((e) => !e.hidden).map((e) => e.dataset.advice);
+      }, [status, offsetH]));
+    }
+    assert.deepStrictEqual(states, [['final'], ['provisional'], ['missed']], `advice banner states ${JSON.stringify(states)}`);
+    assert.deepStrictEqual(await dashErrors(page), [], 'advice banner states: script errors');
     await ctx.close();
   }
 

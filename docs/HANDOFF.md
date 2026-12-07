@@ -1,6 +1,6 @@
 # HANDOFF: FPL decision engine (entry 1020085)
 
-Last updated 2026-11-09 (dashboard nav + formation view added late that day). Read with `CLAUDE.md`, which describes the system; this file covers state, decisions and next steps.
+Last updated 2026-12-07 (audit fixes; see §3). Read with `CLAUDE.md`, which describes the system; this file covers state, decisions and next steps.
 
 - Code branch: `claude/fpl-engine-architecture-ldhmeh`. PR: https://github.com/leopapadopoulos6/fpl-tool/pull/1 (open, not merged; `main` lacks everything after the scaffold).
 - Data branch: `data`, one parentless commit (raw/2026-11-06, deadlines/gw10, history/*.parquet).
@@ -11,7 +11,7 @@ Last updated 2026-11-09 (dashboard nav + formation view added late that day). Re
 ```bash
 uv sync
 git fetch --depth 1 origin data && git worktree add -B data data FETCH_HEAD   # ./data = data branch
-uv run pytest -q && uv run ruff check .                                     # 72 passed, clean
+uv run pytest -q && uv run ruff check .                                     # all pass, clean
 uv run fpl history fetch      # only if you need raw sources (data/external/, ~minutes, git sparse clones)
 uv run fpl history build      # rebuild data/history/*.parquet (~1 min) if code changed
 ```
@@ -191,6 +191,26 @@ uv run fpl history build      # rebuild data/history/*.parquet (~1 min) if code 
 - **Next:**
   - apply the same pick-rate treatment to captaincy and to the weekly transfer options;
   - consider ranking by bootstrap mean objective rather than the point estimate.
+
+### Audit fixes after the GW14 Wildcard (2026-12-07)
+Context: the manager played the engine's GW14 Wildcard and scored 51; not playing it would have scored 57, and the engine's own Wildcard team 47 (`fpl review --gw 14`). An audit of the whole project followed. What changed:
+- **Ties are measured, not guessed.** Each transfer option is re-scored on the bootstrap forecasts; an option the recommendation beats in fewer than 80% of re-runs is labelled a tie (`decision.beat_share`, `tie`; `assumptions.tie_rule`).
+- **Final vs provisional advice.** Only the pre-deadline run (`dashboard-data --final`) marks advice final. The page says "provisional" before that, and "the final run has not published" when it is more than 30 minutes overdue.
+- **Chip timing is labelled "Not backtested"** in Model health, the chip plan and the Wildcard section. It is the largest open gap (see §5).
+- **The engine's Wildcard team is stored in the ledger and graded** in the review.
+- **Bonus-cap hypothesis rejected** (built, tested, no CRPS gain, reverted). The team-range gate (`risk_ok`) still fails, cause unknown.
+- **New report-only `xrate` baseline**: the model beats it (MAE 1.62 vs 1.77, Spearman 0.62 vs 0.51, GW4–14).
+- **Operations:** CI workflow; routine prompt versioned in `ops/refresh_prompt.md` and applied to all scheduled tasks; GW20–23 pre-deadline runs booked; follow-up check warns 7 days ahead.
+- **Clean-up:** `chips/planner.py` removed (`CHIP_LABEL` now in `chips/joint.py`); a dashboard grid bug fixed at its root (`.hb-card` tracks `minmax(0, 1fr)`).
+- **Observed, not fixed:** team-strength clean-sheet Brier is slightly worse than naive on GW12–14 (0.181 vs 0.175; 60 matches).
+
+**Open, in priority order:**
+1. Chip and Wildcard timing backtest on 2025-26 via `backtest/past_season.py`, then gate chip advice on it.
+2. Merge https://github.com/leopapadopoulos6/fpl-tool/pull/1 into `main` (the manager's call) so the snapshot workflow runs.
+3. Resample minutes in the bootstrap (pick rates and ties are optimistic without it).
+4. Free Hit in the joint planner before set 2 (GW20+).
+5. A track record vs the top-10k average.
+6. Book GW24+ pre-deadline runs in January.
 
 ## 4. In progress: exactly where it stopped
 1. **History-prior adoption gate.**

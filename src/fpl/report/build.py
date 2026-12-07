@@ -8,6 +8,7 @@ selling prices + bank (the optimizer enforces it; the players table marks it).
 
 from __future__ import annotations
 
+import subprocess
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -23,8 +24,7 @@ from fpl.backtest import minutes as bt_min
 from fpl.backtest import team_risk as bt_risk
 from fpl.backtest import team_strength as bt_team
 from fpl.backtest import xpts as bt_xpts
-from fpl.chips.joint import CHIP_DECAY, plan_joint
-from fpl.chips.planner import CHIP_LABEL
+from fpl.chips.joint import CHIP_DECAY, CHIP_LABEL, plan_joint
 from fpl.data import minutes_data
 from fpl.data.features import build_player_features, minutes_context
 from fpl.data.priors import team_prior
@@ -47,10 +47,11 @@ from fpl.ui.dashboard import NEXT_FIXTURES, card_fields
 
 TEMPLATE_EO = 50.0      # top-10k EO at or above this: a template pick
 DIFFERENTIAL_EO = 10.0  # below this: a differential
-TIE_XPTS = 0.5          # options this close (expected points over the horizon) are a tie:
-                        # within model noise, so the dashboard says "your call" (not calibrated)
+TIE_SHARE = 0.8         # the recommendation must beat an option in this share of bootstrap
+                        # re-runs, or the two are a tie ("your call")
+TIE_XPTS = 0.5          # fallback band (Δ vs roll) when no re-runs were made; also the floor
+                        # for Wildcard alternatives, which are not re-scored
 FINAL_RUN_HOURS = 3     # the pre-deadline refresh runs this long before the deadline
-FINAL_WINDOW_HOURS = 4  # a run this close to the deadline is the final advice
 CHIP_TIMING_NOTE = ("not backtested: chip and Wildcard weeks are the model's view, "
                     "not a validated call")
 
@@ -88,6 +89,13 @@ def model_health(features: pd.DataFrame, tm: pd.DataFrame, rules: GameRules,
         _h("xPts", "Actual points of top 20 picks", s.loc["model", "top20_actual"],
            max(s.loc["ppm", "top20_actual"], s.loc["last3", "top20_actual"]), False),
     ]
+    if "xrate" in s.index:  # report only: a stronger baseline from raw xG/xA rates
+        rows += [
+            _h("xPts", "Average error vs xG/xA-rate baseline (points)", s.loc["model", "mae"],
+               s.loc["xrate", "mae"], True),
+            _h("xPts", "Rank correlation vs xG/xA-rate baseline", s.loc["model", "spearman"],
+               s.loc["xrate", "spearman"], False),
+        ]
     dc = bt_xpts.defcon_check(xp)
     rows.append(_h("DefCon", "Probability error (Brier)", dc["brier"], dc["base_brier"], True))
     for r in bt_xpts.calibration(xp).itertuples():
@@ -133,16 +141,25 @@ def chip_timing_row() -> dict:
             "test_rounds": "none"}
 
 
-def advice_status(deadline: datetime | None, now: datetime) -> dict:
-    """Final once within FINAL_WINDOW_HOURS of the deadline (the pre-deadline refresh);
-    earlier runs are provisional and may change."""
-    if deadline is None:
-        return {"advice_status": "provisional", "final_run_utc": None, "deadline_utc": None}
-    final_run = deadline - timedelta(hours=FINAL_RUN_HOURS)
-    final = now >= deadline - timedelta(hours=FINAL_WINDOW_HOURS)
+def advice_status(deadline: datetime | None, final: bool) -> dict:
+    """Final only when the run says so (``dashboard-data --final``, passed by the scheduled
+    pre-deadline refresh); every other run is provisional. The page compares the time with
+    ``final_run_utc`` itself, so a final run that never published shows as missing."""
     z = lambda d: d.isoformat().replace("+00:00", "Z")  # noqa: E731
     return {"advice_status": "final" if final else "provisional",
-            "final_run_utc": z(final_run), "deadline_utc": z(deadline)}
+            "run_kind": "pre-deadline" if final else "daily or manual",
+            "final_run_utc": z(deadline - timedelta(hours=FINAL_RUN_HOURS)) if deadline else None,
+            "deadline_utc": z(deadline) if deadline else None}
+
+
+def git_commit(repo: Path | None = None) -> str | None:
+    """Short commit of the code that built the datasets (None outside a git checkout)."""
+    try:
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
+                           text=True, timeout=10, cwd=repo or Path(__file__).parent)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() or None if r.returncode == 0 else None
 
 
 def team_range_rows(risk: dict) -> list[dict]:
@@ -175,7 +192,7 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
           state: ManagerState, rules: GameRules, data_dir: Path,
           eo: pd.DataFrame | None, eo_meta: dict | None, horizon: int = 6,
           chips: bool = True, squad_rows: list[dict[str, Any]] | None = None,
-          wc_runs: int | None = None) -> dict[str, list[dict[str, Any]]]:
+          wc_runs: int | None = None, final: bool = False) -> dict[str, list[dict[str, Any]]]:
     """``squad_rows`` (the state ``squad`` dataset) gain the model fields in place, so the
     dashboard's list and formation views read one set of rows."""
     prior = team_prior(b, data_dir)
@@ -185,8 +202,7 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
         feats = minutes_context(feats, mdata.flags)
     health, calib, gate = model_health(feats, tm, rules, prior, mdata)
     out: dict[str, list[dict[str, Any]]] = {"model_health": health, "calibration": calib}
-    t_now = datetime.now(UTC)
-    now = t_now.isoformat().replace("+00:00", "Z")
+    now = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     settings = OptSettings()
     deadline = next((e.deadline_time for e in b.events if e.id == state.next_gw), None)
     out["assumptions"] = [{
@@ -198,8 +214,8 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
         "eo_source": (f"top {eo_meta['top_k']:,} overall, {eo_meta['sampled']} sampled, "
                       f"GW{eo_meta['gw']} picks") if eo_meta else "not sampled",
         "generated_utc": now, "next_gw": state.next_gw,
-        "tie_band": TIE_XPTS, "chip_timing": CHIP_TIMING_NOTE,
-        **advice_status(deadline, t_now),
+        "tie_band": TIE_XPTS, "tie_share": TIE_SHARE, "chip_timing": CHIP_TIMING_NOTE,
+        "commit": git_commit(), **advice_status(deadline, final),
     }]
     if not gate.passed:
         return out
@@ -232,7 +248,17 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
                                         "; near-tie note off (backtest not better)"))
     if note:
         out["assumptions"][0]["risk_note"] = note
-    out.update(_decisions(res, names, eo_map, risk))
+    shares = None
+    if runs:
+        boots = [forecast(b, fixtures, pm, tm, rules, prior, horizon=plan_horizon,
+                          start_gw=state.next_gw, minutes_data=mdata,
+                          boot=np.random.default_rng(seed)) for seed in range(1, runs + 1)]
+        shares = beat_shares(res, [xpts_matrix(f) for f in boots])
+    out["assumptions"][0]["tie_rule"] = (
+        f"a tie unless the recommendation beats the option in {TIE_SHARE:.0%} of {runs} "
+        "re-runs on resampled match histories" if shares else
+        f"a tie within {TIE_XPTS} expected points of the recommendation (no re-runs)")
+    out.update(_decisions(res, names, eo_map, risk, shares))
     ratings = fixture_ratings(res.forecast.by_fixture)
     out.update(_lineup(res, names, eo_map, own_map, b, fixtures, ratings))
     out["option_lineups"] = _option_lineups(res, names, eo_map, own_map, b, fixtures, ratings)
@@ -277,8 +303,47 @@ def _fmt(ids, names) -> str:
     return ", ".join(names[i] for i in ids) if ids else ""
 
 
+def plan_score(plan, xp: pd.DataFrame, decay: float) -> float:
+    """A fixed plan's discounted line-up points under the xPts matrix ``xp`` (element x GW):
+    starters, the captain's extra share (two with Triple Captain) and, with Bench Boost, the
+    bench. Hits, bench weights and banked free transfers are left out: they do not depend
+    on the forecast, so they cancel when two plans are compared across re-runs."""
+    tot = 0.0
+    for k, g in enumerate(plan.gws):
+        col = (xp[g.gw] if g.gw in xp.columns else pd.Series(dtype=float)).to_dict()
+        pts = (sum(col.get(e, 0.0) for e in g.lineup)
+               + (2 if g.chip == "3xc" else 1) * col.get(g.captain, 0.0))
+        if g.chip == "bboost":
+            pts += sum(col.get(e, 0.0) for e in g.bench)
+        tot += decay ** k * pts
+    return tot
+
+
+def beat_shares(res: EngineResult, boot_xp: list[pd.DataFrame]) -> list[float | None]:
+    """For each option, the share of re-runs in which the recommendation beats it. Each run
+    keeps the plans fixed and re-scores them on that run's forecast: the run's Δ is the
+    optimizer's Δ plus how much the re-run moves the two plans apart. None for the
+    recommendation itself."""
+    d = res.settings.decay
+    base = xpts_matrix(res.forecast)
+    rec = res.best
+    rec_delta = next(o.delta_vs_roll for o in res.options if o.plan is rec)
+    out: list[float | None] = []
+    for o in res.options:
+        if o.plan is rec:
+            out.append(None)
+            continue
+        gap = rec_delta - o.delta_vs_roll
+        point = plan_score(rec, base, d) - plan_score(o.plan, base, d)
+        wins = [gap + (plan_score(rec, xp, d) - plan_score(o.plan, xp, d)) - point > 0
+                for xp in boot_xp]
+        out.append(sum(wins) / len(wins) if wins else None)
+    return out
+
+
 def _decisions(res: EngineResult, names: dict, eo: dict,
-               risk: list[dict] | None = None) -> dict:
+               risk: list[dict] | None = None,
+               shares: list[float | None] | None = None) -> dict:
     rows = []
     for i, o in enumerate(res.options):
         ins, outs = o.transfers_in, o.transfers_out
@@ -301,6 +366,7 @@ def _decisions(res: EngineResult, names: dict, eo: dict,
             "horizon_xpts": round(o.plan.total_xpts, 1),
             "recommended": "Yes" if o.plan is res.best else "",
             "flags": " · ".join(flags), "tie": "",
+            "beat_share": None if not shares or shares[i] is None else round(shares[i], 2),
         })
         if risk:
             k = risk[i]
@@ -318,22 +384,30 @@ def _decisions(res: EngineResult, names: dict, eo: dict,
 
 
 def mark_ties(rows: list[dict]) -> None:
-    """Options within TIE_XPTS of the recommendation (Δ vs roll) are ties: the model can't
-    separate them, so the choice is the manager's. Marks ``tie`` and leads ``flags``."""
+    """An option is a tie with the recommendation when the recommendation beats it in fewer
+    than TIE_SHARE of the bootstrap re-runs (``beat_share``); without re-runs, when its Δ vs
+    roll is within TIE_XPTS. The model can't separate ties, so the choice is the
+    manager's. Marks ``tie`` and leads ``flags``."""
     rec = next((r for r in rows if r["recommended"] == "Yes"), None)
     if rec is None:
         return
-    ties = [r for r in rows if r is not rec
-            and abs(r["delta_vs_roll"] - rec["delta_vs_roll"]) <= TIE_XPTS]
+
+    def is_tie(r: dict) -> bool:
+        if r.get("beat_share") is not None:
+            return r["beat_share"] < TIE_SHARE
+        return abs(r["delta_vs_roll"] - rec["delta_vs_roll"]) <= TIE_XPTS
+
+    ties = [r for r in rows if r is not rec and is_tie(r)]
     for r in ties:
         r["tie"] = "Yes"
-        r["flags"] = " · ".join(x for x in (f"Tie with the recommendation (within {TIE_XPTS})",
-                                            r["flags"]) if x)
+        why = (f"recommendation ahead in {r['beat_share']:.0%} of re-runs"
+               if r.get("beat_share") is not None else f"within {TIE_XPTS}")
+        r["flags"] = " · ".join(x for x in (f"Tie ({why})", r["flags"]) if x)
     if ties:
         rec["tie"] = "Yes"
-        rec["flags"] = " · ".join(x for x in (f"Near-tie: {len(ties)} other option"
-                                              f"{'s' if len(ties) > 1 else ''} within "
-                                              f"{TIE_XPTS}", rec["flags"]) if x)
+        rec["flags"] = " · ".join(x for x in (f"Near-tie with {len(ties)} other option"
+                                              f"{'s' if len(ties) > 1 else ''}",
+                                              rec["flags"]) if x)
 
 
 def fixture_ratings(by_fixture: pd.DataFrame) -> pd.DataFrame:

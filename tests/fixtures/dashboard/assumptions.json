@@ -19,6 +19,10 @@
   "chip_timing": "not backtested: chip and Wildcard weeks are the model's view, not a validated call",
   "advice_status": "provisional",
   "final_run_utc": "2026-12-05T08:00:00Z",
-  "deadline_utc": "2026-12-05T11:00:00Z"
+  "deadline_utc": "2026-12-05T11:00:00Z",
+  "tie_share": 0.8,
+  "tie_rule": "a tie within 0.5 expected points of the recommendation (no re-runs)",
+  "run_kind": "daily or manual",
+  "commit": null
  }
 ]

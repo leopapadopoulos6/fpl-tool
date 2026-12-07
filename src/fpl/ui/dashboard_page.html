@@ -13,11 +13,10 @@
   .hb-tile .hb-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
   .hb-tile .hb-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.1; }
   .hb-tile .hb-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .hb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); min-width: 0; }
+  .hb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cds-gap-sm); min-width: 0; }
   .hb-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 70ch; }
   .hb-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
   .hb-scroll { overflow-x: auto; min-width: 0; }
-  [data-wc-alts] { min-width: 0; }
   .hb table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
   .hb th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .hb td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
@@ -203,7 +202,10 @@
   <section class="hb-card hb-lead" id="transfers" data-model-section>
     <h2>This gameweek</h2>
     <div class="hb-diffbox" data-advice="final" hidden>
-      <p><b>Final advice for GW<span data-draw="adv-gw-final" data-source="assumptions" data-field="next_gw" data-row="0">—</span></b>, built <span data-draw="adv-built" data-source="assumptions" data-field="generated_utc" data-row="0">—</span>. This is the pre-deadline run; nothing is re-run before the deadline.</p>
+      <p><b>Final advice for GW<span data-draw="adv-gw-final" data-source="assumptions" data-field="next_gw" data-row="0">—</span></b>, built <span data-draw="adv-built" data-source="assumptions" data-field="generated_utc" data-row="0">—</span>. This is the scheduled pre-deadline run; nothing is re-run before the deadline.</p>
+    </div>
+    <div class="hb-diffbox" data-advice="missed" hidden>
+      <p><b>The final run has not published.</b> The pre-deadline run for GW<span data-draw="adv-gw-missed" data-source="assumptions" data-field="next_gw" data-row="0">—</span> was due <b data-draw="adv-final-missed" data-source="assumptions" data-field="final_run_utc" data-row="0">—</b>. This is still the provisional advice from <span data-draw="adv-built-missed" data-source="assumptions" data-field="generated_utc" data-row="0">—</span>; check the news before acting on it.</p>
     </div>
     <div class="hb-diffbox" data-advice="provisional" hidden>
       <p><b>Provisional.</b> The final run for GW<span data-draw="adv-gw-prov" data-source="assumptions" data-field="next_gw" data-row="0">—</span> is due <b data-draw="adv-final-at" data-source="assumptions" data-field="final_run_utc" data-row="0">—</b>, three hours before the deadline, and may change this. Hold chips and hits until then.</p>
@@ -220,7 +222,7 @@
       Captain <b data-draw="cap" data-source="lineup" data-field="player" data-where="role=Captain">—</b>,
       vice <b data-draw="vice" data-source="lineup" data-field="player" data-where="role=Vice-captain">—</b>.
     </p>
-    <p class="hb-note" data-tie-note hidden><b>Near-tie:</b> <span data-draw="tie-count" data-source="decision" data-field="tie">—</span> within <span data-draw="tie-band" data-source="assumptions" data-field="tie_band" data-row="0">—</span> expected points of the recommendation. The model can't separate options this close, so the choice is yours: they are marked "Tie" in the table.</p>
+    <p class="hb-note" data-tie-note hidden><b>Near-tie:</b> <span data-draw="tie-count" data-source="decision" data-field="tie">—</span> too close to the recommendation to call. The rule: <span data-draw="tie-rule" data-source="assumptions" data-field="tie_rule" data-row="0">—</span>. The model can't separate them, so the choice is yours: they are marked "Tie" in the table.</p>
     <p class="hb-note" data-risk-note hidden><span data-draw="risk-note" data-source="assumptions" data-field="risk_note" data-row="0">—</span></p>
     <p class="hb-note">Δ is in expected points over the planning horizon, later gameweeks weighted down, hits included. A hit is only recommended when it beats the free option by more than the hit hurdle in the assumptions. Flags compare each move with what the overall top 10,000 own.</p>
     <div class="hb-scroll">
@@ -869,7 +871,8 @@
     document.querySelectorAll('[data-review-section]').forEach((s) => { s.hidden = r.status === 'missing'; });
     const a = rowsOf('assumptions')[0];
     document.querySelectorAll('[data-risk-note]').forEach((e) => { e.hidden = !(a && a.risk_note); });
-    const st = a && a.advice_status;
+    const due = a && a.final_run_utc ? Date.parse(a.final_run_utc) : NaN;
+    const st = a && a.advice_status === 'provisional' && Date.now() > due + 30 * 60 * 1000 ? 'missed' : a && a.advice_status;
     document.querySelectorAll('[data-advice]').forEach((e) => { e.hidden = missing || e.dataset.advice !== st; });
     const ties = rowsOf('decision').filter((x) => x.tie === 'Yes' && x.recommended !== 'Yes').length;
     document.querySelectorAll('[data-tie-note]').forEach((e) => { e.hidden = missing || !ties; });
@@ -883,7 +886,10 @@
   dash.draw('adv-gw-prov', asmField('next_gw'));
   dash.draw('adv-built', asmField('generated_utc', fmtDT));
   dash.draw('adv-final-at', asmField('final_run_utc', fmtDT));
-  dash.draw('tie-band', asmField('tie_band'));
+  dash.draw('adv-gw-missed', asmField('next_gw'));
+  dash.draw('adv-final-missed', asmField('final_run_utc', fmtDT));
+  dash.draw('adv-built-missed', asmField('generated_utc', fmtDT));
+  dash.draw('tie-rule', asmField('tie_rule'));
   dash.draw('tie-count', (el) => {
     const n = rowsOf('decision').filter((x) => x.tie === 'Yes' && x.recommended !== 'Yes').length;
     el.textContent = n === 1 ? '1 other option is' : `${n} other options are`;

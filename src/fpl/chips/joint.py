@@ -28,6 +28,8 @@ from dataclasses import dataclass, field, replace
 from fpl.optimize.milp import OptInput, Plan, solve
 from fpl.rules import ChipWindow
 
+CHIP_LABEL = {"wildcard": "Wildcard", "freehit": "Free Hit", "bboost": "Bench Boost",
+              "3xc": "Triple Captain"}
 SEARCHED = ("wildcard", "bboost", "3xc")
 CHIP_DECAY = 1.0  # chips are timed on undiscounted expected points (see module docstring)
 

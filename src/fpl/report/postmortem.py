@@ -30,14 +30,14 @@ import itertools
 from collections.abc import Iterable
 from typing import Any
 
+from fpl.chips.joint import CHIP_LABEL
 from fpl.rules import GameRules
 
 POS = ("GKP", "DEF", "MID", "FWD")
 TRANSFER_WINDOW = 5    # gameweeks over which a transfer's running total is kept
 WILDCARD_LAST_GW = 19  # set-1 Wildcard: graded as a running total up to its window's end
 AS_EXPECTED = 2.0      # |actual - predicted| below this is "as expected"
-CHIP_LABELS = {"wildcard": "Wildcard", "freehit": "Free Hit", "bboost": "Bench Boost",
-               "3xc": "Triple Captain"}
+CHIP_LABELS = CHIP_LABEL
 
 
 # --- line-ups -----------------------------------------------------------------------------
