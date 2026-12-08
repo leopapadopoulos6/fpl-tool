@@ -329,6 +329,97 @@ async function checkLayout(page, label) {
     await ctx.close();
   }
 
+  // --- mini-league section: race tiles, rivals table, chart, swing and captain tables, Top 4 column
+  for (const [label, opts] of [['iphone13', { ...devices['iPhone 13'] }], ['phone320', { viewport: { width: 320, height: 640 } }],
+    ['desktop', { viewport: { width: 1280, height: 900 } }]]) {
+    for (const theme of ['light', 'dark']) {
+      const tag = `league ${label}/${theme}`;
+      const { ctx, page, errs } = await open(browser, { ...opts, deviceScaleFactor: SHOTS ? 2 : 1 }, theme === 'dark' ? '?theme=dark' : '');
+      await page.click('.hb-nav a[href="#league"]');
+      await settle(page);
+      await page.waitForTimeout(200);
+      const r = await page.evaluate(() => {
+        const sec = document.getElementById('league');
+        const D = window.__dash.data;
+        const nav = document.querySelector('.hb-nav').getBoundingClientRect().bottom;
+        const th = [...document.querySelectorAll('table[data-source=decision] th')].filter((x) => getComputedStyle(x).display !== 'none' && !x.hidden).map((x) => x.textContent);
+        return { shown: !sec.hidden, rivals: sec.querySelectorAll('[data-draw=lg-rivals] tr').length, rivalsWant: D.league_rivals.length,
+                 you: sec.querySelectorAll('[data-draw=lg-rivals] tr.hb-you').length,
+                 lines: sec.querySelectorAll('[data-draw=lg-chart] path').length,
+                 legend: sec.querySelectorAll('[data-draw=lg-chart] .hb-legend > span').length,
+                 swing: sec.querySelectorAll('[data-draw=lg-swing] tr').length, swingWant: Math.min(12, D.league_swing.length),
+                 caps: sec.querySelectorAll('[data-draw=lg-captain] tr').length, capsWant: D.league_captain.length,
+                 p4: sec.querySelector('[data-draw=lg-p4]').textContent,
+                 p4Want: Math.round(D.league_summary[0].p_top4 * 100) + '%',
+                 lead: !document.querySelector('[data-league-only]').hidden,
+                 leadP4: document.querySelector('[data-draw=lg-p4-lead]').textContent,
+                 top4col: th.includes('Top 4'),
+                 decCells: document.querySelector('[data-draw=decision] tr').children.length,
+                 decHead: document.querySelectorAll('table[data-source=decision] thead th').length,
+                 top: sec.getBoundingClientRect().top, nav,
+                 active: document.querySelector('.hb-nav a.is-active')?.getAttribute('href') };
+      });
+      assert.ok(r.shown, `${tag}: section shown`);
+      assert.strictEqual(r.rivals, r.rivalsWant, `${tag}: one row per manager`);
+      assert.strictEqual(r.you, 1, `${tag}: your row marked`);
+      assert.strictEqual(r.lines, 5, `${tag}: you plus four nearest rivals`);
+      assert.strictEqual(r.legend, 5, `${tag}: legend names every line`);
+      assert.strictEqual(r.swing, r.swingWant, `${tag}: swing table`);
+      assert.strictEqual(r.caps, r.capsWant, `${tag}: captain table`);
+      assert.strictEqual(r.p4, r.p4Want, `${tag}: top-4 tile`);
+      assert.ok(r.lead && r.leadP4 === r.p4Want, `${tag}: league line in This gameweek`);
+      assert.ok(r.top4col, `${tag}: Top 4 column in the options table`);
+      assert.strictEqual(r.decCells, r.decHead, `${tag}: options rows match the header`);
+      assert.ok(r.top >= r.nav - 1 && r.top <= r.nav + 40, `${tag}: pill lands (${r.top} vs ${r.nav})`);
+      assert.strictEqual(r.active, '#league', `${tag}: active pill`);
+      await checkLayout(page, tag);
+      assert.deepStrictEqual(await dashErrors(page), [], `${tag}: script errors`);
+      assert.deepStrictEqual(errs, [], `${tag}: page errors`);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-${theme}-league.png`, fullPage: false });
+      await ctx.close();
+    }
+  }
+  {
+    const { ctx, page } = await open(browser, { ...devices['iPhone 13'] });
+    await page.evaluate(() => { for (const id of ['league_summary', 'league_rivals', 'league_swing', 'league_captain', 'league_history']) window.__dash.setData(id, null); });
+    await page.waitForTimeout(100);
+    const r = await page.evaluate(() => ({ sec: document.getElementById('league').hidden,
+      pill: document.querySelector('.hb-nav a[href="#league"]').hidden,
+      col: [...document.querySelectorAll('[data-league-col]')].every((e) => e.hidden),
+      cells: document.querySelector('[data-draw=decision] tr').children.length,
+      head: [...document.querySelectorAll('table[data-source=decision] thead th')].filter((x) => !x.hidden).length,
+      errors: window.__dash.errors }));
+    assert.deepStrictEqual(r, { sec: true, pill: true, col: true, cells: r.head, head: r.head, errors: [] }, 'no league: section, pill and column hidden');
+    await ctx.close();
+  }
+
+  // --- your call: the note form saves gwNN to data/fpl/notes and refills from the saved row
+  {
+    const { ctx, page } = await open(browser, { ...devices['iPhone 13'] });
+    await page.selectOption('[data-notes-choice]', 'Going my own way');
+    await page.fill('[data-notes-text]', 'Keeping Isak for the double');
+    await page.click('[data-notes-form] button[type=submit]');
+    await page.waitForTimeout(150);
+    const r = await page.evaluate(() => {
+      const gw = window.__dash.data.summary[0].next_gw;
+      const set = window.__dash.log.filter((x) => x[0] === 'db.set');
+      return { gw, path: set.length ? set[0][1] : null, row: set.length ? set[0][2] : null,
+               saved: !document.querySelector('[data-notes-saved]').hidden,
+               unsaved: !document.querySelector('[data-notes-unsaved]').hidden,
+               rows: (window.__dash.data.notes || []).length, errors: window.__dash.errors };
+    });
+    assert.strictEqual(r.path, `data/fpl/notes/gw${String(r.gw).padStart(2, '0')}`, 'note: document path');
+    assert.strictEqual(r.row.choice, 'Going my own way', 'note: choice saved');
+    assert.strictEqual(r.row.note, 'Keeping Isak for the double', 'note: text saved');
+    assert.ok(r.saved && !r.unsaved && r.rows === 1, 'note: saved message and row');
+    assert.deepStrictEqual(r.errors, [], 'note: script errors');
+    // a fresh load shows the saved call
+    await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.__dash.tick(); });
+    await page.evaluate(() => { const f = document.querySelector('[data-notes-text]'); f.value = ''; window.__dash.tick(); });
+    assert.strictEqual(await page.inputValue('[data-notes-text]'), 'Keeping Isak for the double', 'note: refilled from the saved row');
+    await ctx.close();
+  }
+
   // --- advice banner: final, provisional (final run still ahead) and missed (final run overdue)
   {
     const { ctx, page } = await open(browser, { ...devices['iPhone 13'] });

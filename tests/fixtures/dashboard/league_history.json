@@ -1,0 +1,2018 @@
+[
+ {
+  "entry": 100009,
+  "event": 1,
+  "total": 66,
+  "rank": 1,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 1,
+  "total": 60,
+  "rank": 2,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 1,
+  "total": 59,
+  "rank": 3,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 1,
+  "total": 58,
+  "rank": 4,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100007,
+  "event": 1,
+  "total": 58,
+  "rank": 4,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 1,
+  "total": 56,
+  "rank": 6,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 1,
+  "total": 53,
+  "rank": 7,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 1,
+  "total": 51,
+  "rank": 8,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 1,
+  "total": 48,
+  "rank": 9,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 1,
+  "total": 45,
+  "rank": 10,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 1,
+  "total": 45,
+  "rank": 10,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 1,
+  "total": 44,
+  "rank": 12,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 1,
+  "total": 44,
+  "rank": 12,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 1,
+  "total": 41,
+  "rank": 14,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 1,
+  "total": 40,
+  "rank": 15,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 1,
+  "total": 39,
+  "rank": 16,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 1,
+  "total": 35,
+  "rank": 17,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 1,
+  "total": 33,
+  "rank": 18,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 2,
+  "total": 181,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 2,
+  "total": 173,
+  "rank": 2,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 2,
+  "total": 169,
+  "rank": 3,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100009,
+  "event": 2,
+  "total": 168,
+  "rank": 4,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 2,
+  "total": 160,
+  "rank": 5,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100013,
+  "event": 2,
+  "total": 159,
+  "rank": 6,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 2,
+  "total": 155,
+  "rank": 7,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 2,
+  "total": 154,
+  "rank": 8,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 2,
+  "total": 144,
+  "rank": 9,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 2,
+  "total": 144,
+  "rank": 9,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 2,
+  "total": 143,
+  "rank": 11,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 2,
+  "total": 143,
+  "rank": 11,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 2,
+  "total": 143,
+  "rank": 11,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 2,
+  "total": 141,
+  "rank": 14,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 2,
+  "total": 134,
+  "rank": 15,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 2,
+  "total": 132,
+  "rank": 16,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 2,
+  "total": 120,
+  "rank": 17,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 2,
+  "total": 119,
+  "rank": 18,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100009,
+  "event": 3,
+  "total": 229,
+  "rank": 1,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 3,
+  "total": 227,
+  "rank": 2,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 3,
+  "total": 220,
+  "rank": 3,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 3,
+  "total": 206,
+  "rank": 4,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100008,
+  "event": 3,
+  "total": 205,
+  "rank": 5,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 3,
+  "total": 201,
+  "rank": 6,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 3,
+  "total": 200,
+  "rank": 7,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 3,
+  "total": 198,
+  "rank": 8,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 3,
+  "total": 198,
+  "rank": 8,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 3,
+  "total": 197,
+  "rank": 10,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 3,
+  "total": 196,
+  "rank": 11,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 3,
+  "total": 195,
+  "rank": 12,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 3,
+  "total": 195,
+  "rank": 12,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 3,
+  "total": 193,
+  "rank": 14,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 3,
+  "total": 189,
+  "rank": 15,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 3,
+  "total": 180,
+  "rank": 16,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 3,
+  "total": 169,
+  "rank": 17,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 3,
+  "total": 169,
+  "rank": 17,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 4,
+  "total": 329,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 4,
+  "total": 325,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100009,
+  "event": 4,
+  "total": 302,
+  "rank": 3,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 4,
+  "total": 293,
+  "rank": 4,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 4,
+  "total": 292,
+  "rank": 5,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 4,
+  "total": 286,
+  "rank": 6,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 4,
+  "total": 281,
+  "rank": 7,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 4,
+  "total": 279,
+  "rank": 8,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 4,
+  "total": 278,
+  "rank": 9,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 4,
+  "total": 277,
+  "rank": 10,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 4,
+  "total": 275,
+  "rank": 11,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 4,
+  "total": 274,
+  "rank": 12,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 4,
+  "total": 266,
+  "rank": 13,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 4,
+  "total": 266,
+  "rank": 13,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 4,
+  "total": 256,
+  "rank": 15,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 4,
+  "total": 255,
+  "rank": 16,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 4,
+  "total": 250,
+  "rank": 17,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 4,
+  "total": 246,
+  "rank": 18,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 5,
+  "total": 387,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 5,
+  "total": 371,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100009,
+  "event": 5,
+  "total": 362,
+  "rank": 3,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 5,
+  "total": 340,
+  "rank": 4,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 5,
+  "total": 333,
+  "rank": 5,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 5,
+  "total": 326,
+  "rank": 6,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 5,
+  "total": 326,
+  "rank": 6,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 5,
+  "total": 323,
+  "rank": 8,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 5,
+  "total": 322,
+  "rank": 9,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 5,
+  "total": 321,
+  "rank": 10,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 5,
+  "total": 319,
+  "rank": 11,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 5,
+  "total": 313,
+  "rank": 12,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 5,
+  "total": 312,
+  "rank": 13,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 5,
+  "total": 304,
+  "rank": 14,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 5,
+  "total": 304,
+  "rank": 14,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 5,
+  "total": 295,
+  "rank": 16,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 5,
+  "total": 295,
+  "rank": 16,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 5,
+  "total": 280,
+  "rank": 18,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 6,
+  "total": 451,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 6,
+  "total": 444,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100009,
+  "event": 6,
+  "total": 428,
+  "rank": 3,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 6,
+  "total": 414,
+  "rank": 4,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 6,
+  "total": 414,
+  "rank": 4,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 6,
+  "total": 412,
+  "rank": 6,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 6,
+  "total": 394,
+  "rank": 7,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 6,
+  "total": 390,
+  "rank": 8,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 6,
+  "total": 390,
+  "rank": 8,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 6,
+  "total": 387,
+  "rank": 10,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 6,
+  "total": 384,
+  "rank": 11,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 6,
+  "total": 384,
+  "rank": 11,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 6,
+  "total": 374,
+  "rank": 13,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 6,
+  "total": 370,
+  "rank": 14,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 6,
+  "total": 370,
+  "rank": 14,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 6,
+  "total": 352,
+  "rank": 16,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 6,
+  "total": 338,
+  "rank": 17,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 6,
+  "total": 335,
+  "rank": 18,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 7,
+  "total": 540,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 7,
+  "total": 520,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100009,
+  "event": 7,
+  "total": 486,
+  "rank": 3,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 7,
+  "total": 476,
+  "rank": 4,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 7,
+  "total": 474,
+  "rank": 5,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 7,
+  "total": 474,
+  "rank": 5,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 7,
+  "total": 468,
+  "rank": 7,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 7,
+  "total": 467,
+  "rank": 8,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 7,
+  "total": 466,
+  "rank": 9,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 7,
+  "total": 461,
+  "rank": 10,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 7,
+  "total": 460,
+  "rank": 11,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 7,
+  "total": 444,
+  "rank": 12,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 7,
+  "total": 439,
+  "rank": 13,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 7,
+  "total": 438,
+  "rank": 14,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 7,
+  "total": 428,
+  "rank": 15,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 7,
+  "total": 406,
+  "rank": 16,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 7,
+  "total": 405,
+  "rank": 17,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 7,
+  "total": 386,
+  "rank": 18,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 8,
+  "total": 575,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 8,
+  "total": 573,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100005,
+  "event": 8,
+  "total": 530,
+  "rank": 3,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100009,
+  "event": 8,
+  "total": 528,
+  "rank": 4,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 8,
+  "total": 523,
+  "rank": 5,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 8,
+  "total": 518,
+  "rank": 6,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 8,
+  "total": 516,
+  "rank": 7,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 8,
+  "total": 512,
+  "rank": 8,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 8,
+  "total": 512,
+  "rank": 8,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 8,
+  "total": 511,
+  "rank": 10,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 8,
+  "total": 503,
+  "rank": 11,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 8,
+  "total": 500,
+  "rank": 12,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 8,
+  "total": 480,
+  "rank": 13,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 8,
+  "total": 479,
+  "rank": 14,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 8,
+  "total": 470,
+  "rank": 15,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 8,
+  "total": 457,
+  "rank": 16,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 8,
+  "total": 448,
+  "rank": 17,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 8,
+  "total": 432,
+  "rank": 18,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 9,
+  "total": 622,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 9,
+  "total": 619,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100005,
+  "event": 9,
+  "total": 598,
+  "rank": 3,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100009,
+  "event": 9,
+  "total": 598,
+  "rank": 3,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 9,
+  "total": 588,
+  "rank": 5,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 9,
+  "total": 586,
+  "rank": 6,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 9,
+  "total": 582,
+  "rank": 7,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 9,
+  "total": 577,
+  "rank": 8,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 9,
+  "total": 574,
+  "rank": 9,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 9,
+  "total": 567,
+  "rank": 10,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 9,
+  "total": 562,
+  "rank": 11,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 9,
+  "total": 536,
+  "rank": 12,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 9,
+  "total": 531,
+  "rank": 13,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 9,
+  "total": 513,
+  "rank": 14,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 9,
+  "total": 511,
+  "rank": 15,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 9,
+  "total": 511,
+  "rank": 15,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 9,
+  "total": 486,
+  "rank": 17,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 9,
+  "total": 473,
+  "rank": 18,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 10,
+  "total": 682,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 10,
+  "total": 678,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100006,
+  "event": 10,
+  "total": 660,
+  "rank": 3,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 10,
+  "total": 658,
+  "rank": 4,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 10,
+  "total": 657,
+  "rank": 5,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100009,
+  "event": 10,
+  "total": 654,
+  "rank": 6,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100003,
+  "event": 10,
+  "total": 643,
+  "rank": 7,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 10,
+  "total": 642,
+  "rank": 8,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 10,
+  "total": 640,
+  "rank": 9,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 10,
+  "total": 632,
+  "rank": 10,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 10,
+  "total": 632,
+  "rank": 10,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 10,
+  "total": 599,
+  "rank": 12,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 10,
+  "total": 599,
+  "rank": 12,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 10,
+  "total": 574,
+  "rank": 14,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 10,
+  "total": 572,
+  "rank": 15,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 10,
+  "total": 551,
+  "rank": 16,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 10,
+  "total": 536,
+  "rank": 17,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 10,
+  "total": 535,
+  "rank": 18,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 11,
+  "total": 723,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 11,
+  "total": 722,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100003,
+  "event": 11,
+  "total": 695,
+  "rank": 3,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 11,
+  "total": 691,
+  "rank": 4,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 11,
+  "total": 691,
+  "rank": 4,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100009,
+  "event": 11,
+  "total": 687,
+  "rank": 6,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 11,
+  "total": 687,
+  "rank": 6,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 11,
+  "total": 677,
+  "rank": 8,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 11,
+  "total": 676,
+  "rank": 9,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 11,
+  "total": 671,
+  "rank": 10,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 11,
+  "total": 669,
+  "rank": 11,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 11,
+  "total": 628,
+  "rank": 12,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 11,
+  "total": 626,
+  "rank": 13,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 11,
+  "total": 613,
+  "rank": 14,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 11,
+  "total": 608,
+  "rank": 15,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 11,
+  "total": 590,
+  "rank": 16,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 11,
+  "total": 578,
+  "rank": 17,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 11,
+  "total": 572,
+  "rank": 18,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 12,
+  "total": 776,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 12,
+  "total": 772,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100003,
+  "event": 12,
+  "total": 770,
+  "rank": 3,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 12,
+  "total": 743,
+  "rank": 4,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 12,
+  "total": 734,
+  "rank": 5,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 12,
+  "total": 732,
+  "rank": 6,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 12,
+  "total": 727,
+  "rank": 7,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 12,
+  "total": 727,
+  "rank": 7,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100009,
+  "event": 12,
+  "total": 726,
+  "rank": 9,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 12,
+  "total": 725,
+  "rank": 10,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 12,
+  "total": 717,
+  "rank": 11,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 12,
+  "total": 684,
+  "rank": 12,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 12,
+  "total": 675,
+  "rank": 13,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 12,
+  "total": 665,
+  "rank": 14,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 12,
+  "total": 656,
+  "rank": 15,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 12,
+  "total": 645,
+  "rank": 16,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 12,
+  "total": 621,
+  "rank": 17,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 12,
+  "total": 602,
+  "rank": 18,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 13,
+  "total": 828,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 13,
+  "total": 822,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100003,
+  "event": 13,
+  "total": 821,
+  "rank": 3,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 13,
+  "total": 801,
+  "rank": 4,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 13,
+  "total": 795,
+  "rank": 5,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 13,
+  "total": 794,
+  "rank": 6,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 13,
+  "total": 782,
+  "rank": 7,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 13,
+  "total": 774,
+  "rank": 8,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100009,
+  "event": 13,
+  "total": 764,
+  "rank": 9,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 13,
+  "total": 762,
+  "rank": 10,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 13,
+  "total": 759,
+  "rank": 11,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 13,
+  "total": 730,
+  "rank": 12,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 13,
+  "total": 714,
+  "rank": 13,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 13,
+  "total": 712,
+  "rank": 14,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 13,
+  "total": 705,
+  "rank": 15,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 13,
+  "total": 690,
+  "rank": 16,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 13,
+  "total": 655,
+  "rank": 17,
+  "team": "Rival Q",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 13,
+  "total": 620,
+  "rank": 18,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100001,
+  "event": 14,
+  "total": 879,
+  "rank": 1,
+  "team": "Rival A",
+  "is_you": false
+ },
+ {
+  "entry": 100002,
+  "event": 14,
+  "total": 873,
+  "rank": 2,
+  "team": "Your team",
+  "is_you": true
+ },
+ {
+  "entry": 100003,
+  "event": 14,
+  "total": 871,
+  "rank": 3,
+  "team": "Rival B",
+  "is_you": false
+ },
+ {
+  "entry": 100004,
+  "event": 14,
+  "total": 859,
+  "rank": 4,
+  "team": "Rival C",
+  "is_you": false
+ },
+ {
+  "entry": 100005,
+  "event": 14,
+  "total": 838,
+  "rank": 5,
+  "team": "Rival D",
+  "is_you": false
+ },
+ {
+  "entry": 100006,
+  "event": 14,
+  "total": 835,
+  "rank": 6,
+  "team": "Rival E",
+  "is_you": false
+ },
+ {
+  "entry": 100007,
+  "event": 14,
+  "total": 834,
+  "rank": 7,
+  "team": "Rival F",
+  "is_you": false
+ },
+ {
+  "entry": 100008,
+  "event": 14,
+  "total": 821,
+  "rank": 8,
+  "team": "Rival G",
+  "is_you": false
+ },
+ {
+  "entry": 100009,
+  "event": 14,
+  "total": 819,
+  "rank": 9,
+  "team": "Rival H",
+  "is_you": false
+ },
+ {
+  "entry": 100010,
+  "event": 14,
+  "total": 818,
+  "rank": 10,
+  "team": "Rival I",
+  "is_you": false
+ },
+ {
+  "entry": 100011,
+  "event": 14,
+  "total": 816,
+  "rank": 11,
+  "team": "Rival J",
+  "is_you": false
+ },
+ {
+  "entry": 100012,
+  "event": 14,
+  "total": 787,
+  "rank": 12,
+  "team": "Rival K",
+  "is_you": false
+ },
+ {
+  "entry": 100013,
+  "event": 14,
+  "total": 771,
+  "rank": 13,
+  "team": "Rival L",
+  "is_you": false
+ },
+ {
+  "entry": 100014,
+  "event": 14,
+  "total": 759,
+  "rank": 14,
+  "team": "Rival M",
+  "is_you": false
+ },
+ {
+  "entry": 100015,
+  "event": 14,
+  "total": 751,
+  "rank": 15,
+  "team": "Rival N",
+  "is_you": false
+ },
+ {
+  "entry": 100016,
+  "event": 14,
+  "total": 726,
+  "rank": 16,
+  "team": "Rival O",
+  "is_you": false
+ },
+ {
+  "entry": 100017,
+  "event": 14,
+  "total": 715,
+  "rank": 17,
+  "team": "Rival P",
+  "is_you": false
+ },
+ {
+  "entry": 100018,
+  "event": 14,
+  "total": 705,
+  "rank": 18,
+  "team": "Rival Q",
+  "is_you": false
+ }
+]

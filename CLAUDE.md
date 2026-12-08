@@ -9,6 +9,8 @@ This is **not a beginner tool**. It exists to find edges the manager would miss,
 
 It recommends, over a multi-GW horizon: transfers (including hits vs. rolling), captain and vice, XI and bench order, and chip timing.
 
+**The manager's priority is the mini-league 464118 ("FPL 2026/27", 18 managers; `FPL_LEAGUE_ID`): top 4 at the least, a win if possible** (stated 8 Dec 2026). Top-10k EO stays as context. The league race (`models/league.py`) is shown beside every option and breaks ties among options the expected-points model can't separate.
+
 ## Requirements (from the brief)
 1. **xPts per player per GW** from underlying data: xG, xA, xGC, minutes, bonus/BPS drivers, and defensive contributions (CBIT/CBIRT). Never from raw past points or official FDR.
 2. **Minutes model:** P(start), P(60+) and E[min] from rotation, flags and recent starts. It drives bench order and Bench Boost.
@@ -90,6 +92,9 @@ src/fpl/
   data/features.py     prior-only form features + rest days (no lookahead, tested)
   data/priors.py       2025/26 team ratings from the vaastav mirror (by team code)
   data/ownership.py    top-10k effective ownership (league 314 + sampled picks)
+  data/league.py       mini-league: standings (team names only), every manager's history,
+                       chips and last-seen picks (League, fetch_league, league_eo); cached to
+                       processed/league.json
   models/team_strength.py  Poisson on team xG + home adv, ridge toward last-season prior
   models/minutes.py    logistic P(start) (v2: flags, one-off misses, rivals as inputs; trained
                        on last season too); shrunk P(60|start), P(sub)
@@ -115,6 +120,11 @@ src/fpl/
                        past_season.py (rebuild a finished season in engine format for full-season
                        backtests: season_tables(), team_prior_for())
   report/build.py      backtest gate + all dashboard datasets; saves the ledger entry
+  models/league.py     mini-league race: form() (EB-shrunk level vs league, GW noise), race()
+                       (P(top 4), P(win), per-rival gain/P(beat) per option; common random
+                       numbers; RIVAL_ACTIVITY = +1.3), captain_race()
+  report/league.py     league datasets + the league tie-break (league_pick)
+  report/notes.py      the manager's per-GW note (store data/fpl/notes -> data/notes/)
   report/ledger.py     forward-test ledger (make_entry/save/load_all/review/summarise)
   report/postmortem.py post-gameweek review: every decision re-graded on actual points,
                        forecast error vs finishing luck per player (review_gw, best_xi, lessons)
@@ -242,7 +252,7 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - **Bench goalkeeper = auto-sub cover:** with `OptInput.p_start` (passed by `engine.run` and the chip planner), each (starting GK g, bench GK h) pair adds `(1 − p_start[g]) × xPts[h]` instead of the flat `gk_bench_weight` (0.02). A doubtful starter with a playing backup is valued properly, and a backup who never plays is worth nothing.
   - **Manager preferences** (`prefs.toml` at the repo root, `FPL_PREFS` overrides; `fpl/prefs.py`): `avoid` = FPL web names never bought (`OptInput.banned`, buy = 0; owned players are not force-sold), in the transfer options and the chip planner. `assumptions.avoided` lists them. Currently `avoid = ["Lammens"]` (5 Dec 2026, the manager's call).
   - **Options:** forced first-GW transfer counts plus no-good cuts on the **moves** (buys and sells, `exclude_first_gw_moves`), so the same purchase for a different sale is its own option (e.g. Dubravka → Lammens vs Raya → Lammens).
-  - **Chip-aware horizon:** `report/build` runs the joint chip plan first and fixes its Bench Boost and Triple Captain weeks (within `PLAN_CHIP_WINDOW` = 8 GWs) into every option's solve, stretching the horizon to reach them. `assumptions.chips_in_plan` and `horizon_gws` record it. The Wildcard is not fixed; it stays the planner's "play now" signal.
+  - **Chip-aware horizon:** `report/build` runs the joint chip plan first and fixes its Bench Boost and Triple Captain weeks (within `PLAN_CHIP_WINDOW` = 8 GWs) into every option's solve, stretching the horizon to reach them. `assumptions.chips_in_plan` and `horizon_gws` record it. The Wildcard is not fixed into the transfer solves. **One decision:** when the chip plan plays the Wildcard this gameweek, `report/build.wildcard_decision` puts a "Play the Wildcard" row (option 0, `delta_basis` "wildcard": the chip plan's gain, undiscounted) at the head of `decision` as the recommendation, marks the former pick "Best without the Wildcard", and makes `lineup`, `option_lineups`, `captaincy` and the squad's `rec_role` the Wildcard team's (8 Dec 2026; the GW14 conflict between a transfer recommendation and a "play the Wildcard now" note can't recur).
 - **Chips:** `chips/joint.py` takes about 6–8 minutes per run on real data; `report/build._chips` solves it at `mip_gap` 0.001 (was 0.005, which let the Wildcard squad change between runs by up to ~2.7 xPts) and re-solves the chosen weeks exactly. Chip timing uses **no weekly discount** (`CHIP_DECAY = 1.0`): the 0.9 decay is for transfer decisions, and on a chip that can be held it biased every chip toward the current GW (it called a GW11 Triple Captain that was no better than GW15 and worse than GW16). Chip gains are undiscounted expected points; `assumptions.chip_decay` records it. The exact joint MILP (`OptInput.chip_search`) is correct on toys but has a 13% gap after 300 s at real size, so it isn't used.
 - **Gate** (`report/build.model_health`): xPts must beat both baselines (`ppm`, `last3`) on MAE and Spearman, and P(start) must beat its baselines. A stronger report-only baseline, `xrate` (`backtest/xpts.xrate_baseline`: raw season xG/xA per 90 × recent minutes + appearance rates + the position's average other points per appearance), is shown too: on 2026-27 GW4–14 (4,850 predictions) the model's MAE is 1.62 vs 1.77 and Spearman 0.62 vs 0.51. On failure the manifest `remove` list takes model datasets off the dashboard.
 - **Same-match correlation (team range):** xPts, the MILP and every recommendation use **expected** points, which add up whatever the correlation, so starting players on both sides of a match (a hedge) or a keeper and defender of one team (a stack) costs nothing on average. Correlation only changes the spread.
@@ -268,7 +278,7 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - After writing the page, read the `data/users/me` `check` document.
 - **Sections and stable anchors** (deep link: `<dashboard url>#<anchor>`; the page reads `location.hash` and calls `dash.setLink` as the reader moves):
   - a **sticky section nav** (`.hb-nav`): one row of pills that scrolls sideways on phones; the active pill follows the scroll, and pills for hidden sections hide;
-  - **model sections** (`data-model-section`, hidden if `decision` is missing): `#transfers` (This gameweek: options, each with a **Line-up** button that opens the `#option-xi` popup — a `<dialog>` via `showModal()`, a bottom sheet on phones, in-place fallback — showing that option's XI, captain, vice and bench on the same pitch cards as the Squad view, plus changes from your team, the coming GW's points range, the top-10k line and the same-match pairings; wide screens add "Next GW range" and "Beats top 10k" columns; a `data-risk-note` paragraph shows `assumptions.risk_note` when present; `#captaincy`, `#lineup`), `#planner`, `#chips` (first-half chip plan), `#wildcard` (`data-wc-section`, hidden without `wildcard_summary`: the joint chip plan's Wildcard week — headline, the 15 on static pitch cards with a "New" tag on buys, the squad table, and the plan week by week after it; when the Wildcard is "play now" a `data-wc-now` line in `#transfers` links to it), `#players`, `#fixtures`;
+  - **model sections** (`data-model-section`, hidden if `decision` is missing): `#transfers` (This gameweek: options, each with a **Line-up** button that opens the `#option-xi` popup — a `<dialog>` via `showModal()`, a bottom sheet on phones, in-place fallback — showing that option's XI, captain, vice and bench on the same pitch cards as the Squad view, plus changes from your team, the coming GW's points range, the top-10k line and the same-match pairings; wide screens add "Next GW range" and "Beats top 10k" columns; a `data-risk-note` paragraph shows `assumptions.risk_note` when present; a "Top 4" column and a mini-league line (`data-league-only`) when the league datasets exist; the "Your call" note form (`data-notes-form`); `#captaincy`, `#lineup`), `#league` (`data-league-section`: race tiles, points-gap-to-you chart for you and the four nearest rivals, rivals table, players that swing the race, captain for the league), `#planner`, `#chips` (first-half chip plan), `#wildcard` (`data-wc-section`, hidden without `wildcard_summary`: the joint chip plan's Wildcard week — headline, the 15 on static pitch cards with a "New" tag on buys, the squad table, and the plan week by week after it; when the Wildcard is "play now" a `data-wc-now` line in `#transfers` links to it), `#players`, `#fixtures`;
   - `#model-health`; `#track-record` (`data-review-section`);
   - `#team` (Your team now + key figures), `#price-watch`, `#squad`, `#chip-status` (chips table), `#ft-history` (free transfers by GW), `#about`;
   - old ids still work as aliases: `#this-gw`, `#chip-gain`, `#team-now`; `#squad-list` opens the squad's list view.
@@ -298,13 +308,13 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - run it with `FPL_D3=… uv run pytest -m ui` (`FPL_UI_SHOTS=DIR` saves screenshots). Fixture datasets: `tests/fixtures/dashboard/`.
 - **Refresh routine** `trig_017HWLLYxFxVKABs973LRLWN` ("FPL dashboard refresh", daily 03:23 Europe/London, a fresh session each time). It:
   1. clones the repo;
-  2. restores store `ledger/*` documents to `data/ledger/`;
+  2. restores store `ledger/*` documents to `data/ledger/` and `data/fpl/notes/*` to `data/notes/`;
   3. runs `fpl dashboard-data`;
   4. uploads each manifest file, updates or creates `datasets/<id>`, and deletes the old assets;
   5. processes `remove`;
   6. saves `ledger/gwNN`;
-  7. checks follow-up runs: **routine sessions have no `create_trigger` tool**, so they can't book runs. The summary says when no pre-deadline run is booked for a deadline within 27 h, or when a review is pending (`manifest.review_pending`);
-  8. leads its push summary with a newly graded (or newly final) gameweek review, then the coming gameweek's decision.
+  7. checks follow-up runs: **routine sessions have no `create_trigger` tool**, so they can't book runs. The summary says when no pre-deadline run is booked for a deadline within 7 days (only from a complete listing of the scheduled tasks; it once claimed GW15 was unbooked when it was), or when a review is pending (`manifest.review_pending`);
+  8. leads its push summary with a newly graded (or newly final) gameweek review, then the coming gameweek's decision, then the mini-league race.
 - **Pre-deadline refreshes are booked in advance from an interactive session** (one-shot routines "FPL pre-deadline refresh GW<n>", deadline − 3 h, the routine prompt plus "This run is a pre-deadline refresh."). GW12–GW19 were booked on 27 Nov 2026 and GW20–23 on 7 Dec 2026. **Book GW24 onwards** (deadline 2027-02-06 13:30 UTC) in January. Pre-deadline runs pass `--final`.
 - **The routine prompt is versioned in `ops/refresh_prompt.md`.** Change it there first, then update every scheduled task (daily and each pre-deadline one) from an interactive session with `update_trigger`. Its follow-up check now warns 7 days ahead when the next deadline has no pre-deadline run.
 
@@ -320,6 +330,16 @@ Python ≥ 3.12 with uv. httpx, pydantic v2, pandas + pyarrow, numpy, scipy, sci
   - **Players:** forecast vs actual. `underlying_points` swaps goals and assists for xG and xA, so `actual − forecast = forecast error + finishing luck`. Labels: minutes, forecast, finishing luck, as expected.
   - **Datasets:** `review_gw` (one summary per GW + `headline`), `review_decisions` (key `gw,decision,option`), `review_players` (key `gw,element`). `review` rows gain `status`; `review_summary` gains the running lessons (`postmortem.lessons`).
   - **Dashboard:** `#gw-review` block at the top of Track record, with a gameweek picker.
+  - **Your call** (8 Dec 2026): `review_gw` gains `followed_transfers`, `followed_captain` and, from the manager's note, `your_choice`/`your_note`; `review_summary` gains `transfer_overrides`/`transfer_override_net` and `captain_overrides`/`captain_override_net` (`postmortem.overrides`: actual points of your call minus the engine's, in the gameweeks you went your own way).
+- **Manager notes** (`report/notes.py`): the "Your call for GW n" form in `#transfers` saves `{gw, choice, note, updated_utc}` to the store document `data/fpl/notes/gwNN` (`claude.use('db')`; editors write, everyone who can open the dashboard reads), shown on the page through the saved-rows dataset `notes` (`source: {kind: "store", path: "data/fpl/notes"}`). The routine restores them to `data/notes/` and never writes them.
+- **Mini-league race** (`models/league.py`, `report/league.py`; 8 Dec 2026; **not backtested**):
+  - Data: `data/league.fetch_league` (standings, every manager's `entry/{id}/history`, chips, and the picks of the latest gameweek whose deadline passed; rivals' picks are public only from a deadline on). Team names only, never managers' names. About 40 requests, cached to `processed/league.json` and reused offline or on failure.
+  - This gameweek: your plan and every rival's last-seen XI (captain ×2, bench out) are scored on the same `simulate` draws, so shared players cancel exactly; your hits are charged. **`RIVAL_ACTIVITY` = +1.3**: measured in this league over GW11–14 (64 manager-gameweeks without a chip), the team a rival fielded scored 1.49 xPts (SE 0.29) more than the one they last fielded, under the ledger's pre-deadline forecasts, less 0.19 hit points.
+  - Rest of season: each manager's level relative to the league's gameweek mean (points − hit cost), shrunk by empirical Bayes (`form`: shrink 0.43 at GW14, week-to-week sd 11.2), plus Normal noise × sqrt(GWs left). Each option's later gameweeks add its expected points relative to the recommendation (`shift`).
+  - Outputs: `decision` gains `league_p_top4`, `league_p_win`, `league_exp_rank`, `league_pick`; datasets `league_summary`, `league_rivals`, `league_swing` (your weight minus the 6 nearest rivals' average × xPts), `league_captain` (`captain_race` over the 5 best starters), `league_history` (rank and total per GW). 20,000 draws, common random numbers across options.
+  - **League tie-break:** among options tied with the recommendation (`tie`), `league_pick` is the one with the best P(top 4) if it beats the recommendation's by ≥ 0.5 points of percentage; the page names it. It never overrides a recommendation the model can separate.
+  - At GW14: rank 2 of 18, 6 behind first, 35 clear of fifth; P(top 4) 0.76, P(win) 0.27. The captain changes P(top 4) by under one point of percentage.
+  - Not modelled: rivals' chips (listed in the table), which players they buy, auto-subs.
 
 ## Data persistence (decided by the user)
 - **The `data` branch is always ONE commit.** `fpl history publish` (`history/publish.py`):

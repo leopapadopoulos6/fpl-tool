@@ -141,3 +141,27 @@ def test_ledger_wildcard_only_when_played_now():
     assert w["bench"] == [12, 13, 14, 15] and (w["captain"], w["vice"]) == (10, 11)
     assert ledger_wildcard({**out, "wildcard_summary": [{"now": ""}]}, 14) is None
     assert ledger_wildcard({}, 14) is None
+
+
+def test_wildcard_is_the_one_decision_when_played_now():
+    from fpl.report.build import wildcard_decision
+
+    xi = [{"element": i, "role": "Captain" if i == 1 else "Bench 1" if i == 15 else "Starting",
+           "kept": "New", "price_m": 5.0, "wc_gw": 20, "next6_xpts": 20.0, "pick_rate": 0.9,
+           "stability": "Core", "player": f"P{i}"} for i in range(1, 16)]
+    out = {"decision": [{"option": 1, "label": "Roll the transfer", "recommended": "",
+                         "flags": ""},
+                        {"option": 2, "label": "1 transfer", "recommended": "Yes",
+                         "flags": "x"}],
+           "option_lineups": [{"option": 2, "element": 1, "recommended": "Yes"}],
+           "wildcard_summary": [{"now": "", "gain": 7.1}], "wildcard_squad": xi}
+    assert not wildcard_decision(out)  # not this gameweek: nothing changes
+    out["wildcard_summary"][0].update(now="Yes", bought="A, B", sold="C, D", wc_gw_xpts=60.0,
+                                      next_best_gw=23, cost_of_next_best=2.4)
+    assert wildcard_decision(out)
+    rec = [r for r in out["decision"] if r["recommended"] == "Yes"]
+    assert len(rec) == 1 and rec[0]["option"] == 0 and rec[0]["delta_basis"] == "wildcard"
+    assert out["decision"][2]["flags"].startswith("Best without the Wildcard")
+    assert len(out["lineup"]) == 15 and "pick_rate" not in out["lineup"][0]
+    assert sum(r["option"] == 0 for r in out["option_lineups"]) == 15
+    assert not any(r["recommended"] for r in out["option_lineups"] if r["option"] != 0)

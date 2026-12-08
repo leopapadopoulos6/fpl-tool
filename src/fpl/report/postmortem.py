@@ -402,6 +402,17 @@ def review_gw(entry: dict[str, Any], live: dict[str, Any], picks: dict[str, Any]
         "forecast_error_xi": round(forecast_xi, 1), "luck_xi": round(luck_xi, 1),
         "calc_points_check": calc_points,
     }
+    ins = sorted(int(i) for i, _ in transfers)
+    outs = sorted(int(o) for _, o in transfers)
+    summary["followed_transfers"] = (ins == sorted(int(x) for x in rec.get("in", []))
+                                     and outs == sorted(int(x) for x in rec.get("out", [])))
+    if chip in ("wildcard", "freehit"):
+        # a chip week is judged against the engine's chip team where it published one
+        wc = entry.get("wildcard") if chip == "wildcard" else None
+        summary["followed_transfers"] = (set(your_squad) == {int(e) for e in wc["squad"]}
+                                         if wc else None)
+    summary["followed_captain"] = (entry.get("captain") is None
+                                   or your_cap == int(entry["captain"]))
     summary["headline"] = headline(summary)
     return {"summary": summary, "decisions": rows, "players": players}
 
@@ -449,4 +460,21 @@ def lessons(reviews: list[dict[str, Any]]) -> dict[str, Any]:
         "forecast_error_xi": round(sum(s["forecast_error_xi"] for s in sm), 1),
         "engine_captain_minus_yours": round(sum(eng[g] - yours[g] for g in eng if g in yours), 1),
         "recommended_minus_yours": round(sum(rec[g] - you[g] for g in rec if g in you), 1),
+        **overrides(sm, you, rec, yours, eng),
     }
+
+
+def overrides(sm: list[dict[str, Any]], you: dict, rec: dict, cap_you: dict,
+              cap_eng: dict) -> dict[str, Any]:
+    """Your calls against the engine's: the gameweeks you went your own way on transfers or
+    the captain, and what it netted you in actual points (positive: your call was better).
+    Wildcard and Free Hit weeks are left out of the transfer tally: their comparison is the
+    chip row of that gameweek's review."""
+    t = [s["gw"] for s in sm if s.get("followed_transfers") is False and s["gw"] in you
+         and s["gw"] in rec and s.get("chip") not in ("wildcard", "freehit")]
+    c = [s["gw"] for s in sm if s.get("followed_captain") is False and s["gw"] in cap_you
+         and s["gw"] in cap_eng]
+    return {"transfer_overrides": len(t),
+            "transfer_override_net": round(sum(you[g] - rec[g] for g in t), 1),
+            "captain_overrides": len(c),
+            "captain_override_net": round(sum(cap_you[g] - cap_eng[g] for g in c), 1)}

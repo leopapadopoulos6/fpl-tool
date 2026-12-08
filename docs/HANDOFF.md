@@ -1,8 +1,8 @@
 # HANDOFF: FPL decision engine (entry 1020085)
 
-Last updated 2026-12-07 (audit fixes; see §3). Read with `CLAUDE.md`, which describes the system; this file covers state, decisions and next steps.
+Last updated 2026-12-08 (mini-league race, your call, one decision; see §3). Read with `CLAUDE.md`, which describes the system; this file covers state, decisions and next steps.
 
-- Code branch: `claude/fpl-engine-architecture-ldhmeh`. PR: https://github.com/leopapadopoulos6/fpl-tool/pull/1 (open, not merged; `main` lacks everything after the scaffold).
+- Code branch: `claude/fpl-engine-architecture-ldhmeh`, merged into `main` with the manager's approval (7-8 Dec 2026); the routine runs `main`.
 - Data branch: `data`, one parentless commit (raw/2026-11-06, deadlines/gw10, history/*.parquet).
 - Dashboard: https://claude.ai/artifact/JU1PKMicRTv6Hbn9yng1PP.
 - Refresh routine: `trig_017HWLLYxFxVKABs973LRLWN`.
@@ -31,6 +31,9 @@ uv run fpl history build      # rebuild data/history/*.parquet (~1 min) if code 
 | **No FBref, no Opta** | FBref has dropped its advanced stats; Opta isn't free. |
 | **Never commit raw dumps**; only compact parquet plus fetch scripts | User rule. The data-branch `.gitignore` covers `external/`, `processed/` and `ledger/`. |
 | **Show the plan before writing files** for large features | User rule for the history layer. Follow it for comparable work. |
+| **The mini-league 464118 comes first: top 4 at the least** | "I want you to become good enough to win this league and I will accept no less than top 4 ... my priority is the mini league by all means" (8 Dec 2026). Top-10k EO stays as context. |
+| **Merge into `main` when needed** | "You can merge into main if you need, i approve" (8 Dec 2026). |
+| **No odds API key for now** | The manager declined the credential form for The Odds API (8 Dec 2026). Don't ask again unless they raise it. |
 
 ### Decided in-session (with reason)
 
@@ -211,6 +214,19 @@ Context: the manager played the engine's GW14 Wildcard and scored 51; not playin
 4. Free Hit in the joint planner before set 2 (GW20+).
 5. A track record vs the top-10k average.
 6. Book GW24+ pre-deadline runs in January.
+
+### Mini-league race, your call, one decision (2026-12-08)
+- **Mini-league race** (`data/league.py`, `models/league.py`, `report/league.py`, `#league`): P(top 4), P(win) and expected place per option; rivals table; points-gap chart; players that swing the race; captain by league odds. Rivals' pre-deadline moves are a measured +1.3 points (GW11-14, 64 manager-gameweeks). At GW14: 2nd of 18, P(top 4) 0.75, P(win) 0.26. **Not backtested.** The league only breaks ties (`league_pick`).
+- **Your call:** a note form on the page saves `data/fpl/notes/gwNN`; the routine restores notes, and the review shows your call, whether transfers and captain followed the engine, and a running tally of your overrides (Wildcard/Free Hit weeks excluded; GW14 counts as followed, since the engine's Wildcard team was played).
+- **One decision:** when the chip plan plays the Wildcard this gameweek it becomes option 0 and the recommendation (`wildcard_decision`), with line-up, captaincy and squad roles following it. First relevant at GW20 (set-2 Wildcard).
+- Routine prompt: restores notes; adds the league to the summary; no "not booked" claim without a complete listing.
+
+**Open, in priority order (replaces the list above):**
+1. Chip and Wildcard timing backtest on 2025-26 (the GW20 Wildcard call depends on it).
+2. Backtest the league race: replay GW8-14 with last-seen rivals and compare P(beat) with outcomes.
+3. Rivals' chips in the race (FH/BB/TC left, by expected timing).
+4. Team news: no reliable free predicted-line-up API found; the minutes model uses FPL flags only.
+5. Book GW24+ pre-deadline runs in January.
 
 ## 4. In progress: exactly where it stopped
 1. **History-prior adoption gate.**

@@ -1,0 +1,47 @@
+[
+ {
+  "element": 411,
+  "name": "Haaland",
+  "p_top4": 0.758,
+  "p_win": 0.257,
+  "gw_mean": 55.08,
+  "contender_captain_share": 0.5,
+  "engine_captain": true
+ },
+ {
+  "element": 124,
+  "name": "Groß",
+  "p_top4": 0.753,
+  "p_win": 0.253,
+  "gw_mean": 53.89,
+  "contender_captain_share": 0.0,
+  "engine_captain": false
+ },
+ {
+  "element": 4,
+  "name": "Gabriel",
+  "p_top4": 0.752,
+  "p_win": 0.254,
+  "gw_mean": 53.95,
+  "contender_captain_share": 0.0,
+  "engine_captain": false
+ },
+ {
+  "element": 379,
+  "name": "Isak",
+  "p_top4": 0.751,
+  "p_win": 0.253,
+  "gw_mean": 53.86,
+  "contender_captain_share": 0.0,
+  "engine_captain": false
+ },
+ {
+  "element": 453,
+  "name": "Barnes",
+  "p_top4": 0.749,
+  "p_win": 0.252,
+  "gw_mean": 53.55,
+  "contender_captain_share": 0.0,
+  "engine_captain": false
+ }
+]

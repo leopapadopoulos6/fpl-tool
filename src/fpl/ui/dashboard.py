@@ -278,13 +278,31 @@ DATASET_META = {
     "review_players": ("Players graded", "Each relevant player's forecast against what "
                        "happened, with the miss split into forecast error and luck "
                        "(goals and assists against xG and xA)."),
+    "league_summary": ("Mini-league race", "Your mini-league position, the gaps above and "
+                       "below, and the projected chance of a top-4 finish and of winning "
+                       "after the recommended move (simulated; not backtested)."),
+    "league_rivals": ("Mini-league rivals", "Every manager in the mini-league: total, gap to "
+                      "you, last gameweek's points, hits, captain and chip, chips left, "
+                      "level against the league, and your expected gain and chance of "
+                      "outscoring them this gameweek."),
+    "league_swing": ("Players that swing the league", "Players whose points move you against "
+                     "your nearest rivals this gameweek: your differentials and the "
+                     "players they field more of, in expected points."),
+    "league_captain": ("Captain for the league", "The leading captain options scored by "
+                       "the mini-league race: chance of a top-4 finish and of winning, and "
+                       "how many nearest rivals captained each last gameweek."),
+    "league_history": ("Mini-league ranks", "Each manager's mini-league rank and total "
+                       "after every gameweek."),
+    "notes": ("Your notes", "Your call for each gameweek (following the engine or going "
+              "your own way) and why, as you saved it on this page."),
     "assumptions": ("Assumptions", "Model version, horizon, decay, hit hurdle, ownership "
                     "source and whether the backtest gate passed."),
 }
 MODEL_DATASETS = ("decision", "captaincy", "lineup", "option_lineups", "plan", "chip_gain",
                   "chip_plan", "chip_summary", "players", "fixtures_strength",
                   "wildcard_squad", "wildcard_plan", "wildcard_summary",
-                  "wildcard_alternatives")
+                  "wildcard_alternatives", "league_summary", "league_rivals",
+                  "league_swing", "league_captain", "league_history")
 
 
 def write_datasets(datasets: dict[str, list[dict[str, Any]]], out_dir: Path,
