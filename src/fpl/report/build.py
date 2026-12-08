@@ -192,7 +192,8 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
           state: ManagerState, rules: GameRules, data_dir: Path,
           eo: pd.DataFrame | None, eo_meta: dict | None, horizon: int = 6,
           chips: bool = True, squad_rows: list[dict[str, Any]] | None = None,
-          wc_runs: int | None = None, final: bool = False) -> dict[str, list[dict[str, Any]]]:
+          wc_runs: int | None = None, final: bool = False,
+          league: Any = None) -> dict[str, list[dict[str, Any]]]:
     """``squad_rows`` (the state ``squad`` dataset) gain the model fields in place, so the
     dashboard's list and formation views read one set of rows."""
     prior = team_prior(b, data_dir)
@@ -259,6 +260,8 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
         "re-runs on resampled match histories" if shares else
         f"a tie within {TIE_XPTS} expected points of the recommendation (no re-runs)")
     out.update(_decisions(res, names, eo_map, risk, shares))
+    if league is not None:
+        out.update(_league(league, res, rules, names, b, out, state.next_gw))
     ratings = fixture_ratings(res.forecast.by_fixture)
     out.update(_lineup(res, names, eo_map, own_map, b, fixtures, ratings))
     out["option_lineups"] = _option_lineups(res, names, eo_map, own_map, b, fixtures, ratings)
@@ -276,12 +279,90 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
                              out.get("chip_plan", []))
                    or {"wildcard_squad": [], "wildcard_plan": [], "wildcard_summary": [],
                        "wildcard_alternatives": []})
+        if wildcard_decision(out):
+            from fpl.engine import captaincy
+
+            wc = [r for r in out["wildcard_squad"] if not r["role"].startswith("Bench")]
+            cap = captaincy(joint.forecast, [r["element"] for r in wc], rules)
+            role = {r["element"]: r["role"] for r in wc}
+            jn = joint.players["name"].to_dict()
+            out["captaincy"] = [{
+                "element": int(r.element), "player": jn.get(r.element, str(r.element)),
+                "mean": round(r.mean, 2), "p10": round(r.p10, 1), "p90": round(r.p90, 1),
+                "p_haul": round(r.p_haul, 3), "p_blank": round(r.p_blank, 3),
+                "eo_top10k": round(eo_map.get(int(r.element), 0.0), 1),
+                "chosen": {"Captain": "Captain", "Vice-captain": "Vice"}.get(
+                    role.get(int(r.element)), "")} for r in cap.head(6).itertuples()]
+            wc_role = {r["element"]: r["role"] for r in out["wildcard_squad"]}
+            for row in squad_rows or []:
+                row["rec_role"] = wc_role.get(row["element"], "Sell")
+                row["rec_swap"] = ""
+            out["assumptions"][0]["wildcard_decision"] = (
+                "the chip plan plays the Wildcard this gameweek, so it is the recommendation; "
+                "the transfer options show the best without it")
     now = [{"chip": r["chip"], "gw": r["best_gw"], "gain": r["gain"]}
            for r in out.get("chip_plan", []) if r.get("now") == "Yes"]
     ledger.save(ledger.make_entry(res, eo_map, names, chips_now=now,
                                   wildcard=ledger_wildcard(out, state.next_gw)),
                 data_dir / "ledger")
     return out
+
+
+def _league(league, res, rules, names, b, out: dict, gw: int) -> dict:
+    """Mini-league datasets; a failure here is reported, never fatal to the run."""
+    from fpl.report.league import league_datasets
+
+    short = {t.id: t.short_name for t in b.teams}
+    teams = {e.id: short[e.team] for e in b.elements}
+    a = out["assumptions"][0]
+    try:
+        data = league_datasets(league, res, rules, names, teams, out["decision"], gw)
+    except Exception as exc:  # noqa: BLE001 - the advice must still be written
+        a["league"] = f"failed: {type(exc).__name__}: {exc}"
+        return {}
+    sm = data["league_summary"][0]
+    a["league"] = (f"{sm['league']} ({sm['league_id']}): rank {sm['rank']} of "
+                   f"{sm['managers']}, P(top 4) {sm['p_top4']:.0%}, P(win) {sm['p_win']:.0%}")
+    a["league_rule"] = ("among tied options, the one with the best P(top 4) if it gains "
+                        "≥ 0.5 points of percentage; not backtested")
+    return data
+
+
+def wildcard_decision(out: dict) -> bool:
+    """One decision, never two: when the chip plan says play the Wildcard this gameweek,
+    a "Play the Wildcard" row (option 0) heads ``decision`` as the recommendation, the
+    transfer option that was recommended is marked the best without it, and ``lineup`` and
+    ``option_lineups`` carry the Wildcard team. Its gain is the chip plan's (expected points
+    over not playing it, undiscounted, to the plan's end), not the transfer options' Δ:
+    ``delta_basis`` says so. Returns whether it applied."""
+    sm = (out.get("wildcard_summary") or [{}])[0]
+    rows = out.get("wildcard_squad") or []
+    if sm.get("now") != "Yes" or not rows or not out.get("decision"):
+        return False
+    for r in out["decision"]:
+        r.setdefault("delta_basis", "transfers")
+        if r["recommended"] == "Yes":
+            r["recommended"] = ""
+            r["flags"] = " · ".join(x for x in ("Best without the Wildcard", r["flags"]) if x)
+    nxt = (f"; {sm['cost_of_next_best']} more than in GW{sm['next_best_gw']}, its next-best "
+           "week" if sm.get("next_best_gw") else "")
+    out["decision"].insert(0, {
+        "option": 0, "label": "Play the Wildcard", "transfers_in": sm.get("bought") or "None",
+        "transfers_out": sm.get("sold") or "None", "hits": 0,
+        "delta_vs_roll": sm.get("gain"), "delta_basis": "wildcard",
+        "next_gw_xpts": sm.get("wc_gw_xpts"), "horizon_xpts": None, "recommended": "Yes",
+        "flags": f"Chip plan: {sm.get('gain')} expected points over not playing it{nxt}. "
+                 "Chip timing is not backtested.",
+        "tie": "", "beat_share": None})
+    lineup = [{k: v for k, v in r.items()
+               if k not in ("kept", "price_m", "wc_gw", "next6_xpts", "pick_rate", "stability")}
+              for r in rows]
+    out["lineup"] = lineup
+    out["option_lineups"] = (
+        [{"option": 0, "option_label": "Play the Wildcard", "recommended": "Yes", **r}
+         for r in lineup]
+        + [{**r, "recommended": ""} for r in out.get("option_lineups", [])])
+    return True
 
 
 def ledger_wildcard(out: dict, gw: int) -> dict | None:

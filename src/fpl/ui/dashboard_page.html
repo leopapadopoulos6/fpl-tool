@@ -116,6 +116,16 @@
   .hb-pc-flag { position: absolute; top: -6px; left: -4px; min-width: 1.1rem; height: 1.1rem; padding: 0 3px; display: grid; place-items: center; border-radius: 999px; font-size: 10px; font-weight: var(--cds-font-weight-medium); color: var(--color-bg); background: var(--color-warn); }
   .hb-pc-flag.bad { background: var(--color-bad); }
   .hb-pc-order { position: absolute; top: 2px; left: 4px; font-size: 9px; color: var(--color-fg-muted); }
+  .hb-call { display: grid; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-md); }
+  .hb-call-field { display: grid; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .hb-call textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xs); resize: vertical; }
+  .hb-call-actions { display: flex; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+  .hb-tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hb-lg-chart { position: relative; }
+  .hb-lg-chart .hb-legend { margin-top: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .hb-swatch { display: inline-block; width: .7rem; height: 2px; vertical-align: middle; margin-right: .3rem; }
+  .hb tr.hb-contender td { font-weight: var(--cds-font-weight-medium); }
+  .hb tr.hb-you td { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
   .hb-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-xs) var(--cds-gap-sm); }
   .hb tr.hb-tap { cursor: pointer; }
   .hb tr.hb-tap:hover td, .hb tr.is-sel td { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
@@ -183,6 +193,7 @@
 
   <nav class="hb-nav" id="nav" aria-label="Dashboard sections">
     <a href="#transfers">This GW</a>
+    <a href="#league">League</a>
     <a href="#planner">Planner</a>
     <a href="#chips">Chips</a>
     <a href="#wildcard">Wildcard</a>
@@ -214,14 +225,15 @@
       Recommended: <b data-draw="rec-label" data-source="decision" data-field="label" data-where="recommended=Yes">—</b>
       (in: <span data-draw="rec-in" data-source="decision" data-field="transfers_in" data-where="recommended=Yes">—</span>;
       out: <span data-draw="rec-out" data-source="decision" data-field="transfers_out" data-where="recommended=Yes">—</span>),
-      <b data-draw="rec-delta" data-source="decision" data-field="delta_vs_roll" data-where="recommended=Yes">—</b> expected points against rolling over
-      <span data-draw="horizon" data-source="assumptions" data-field="horizon_gws" data-row="0">—</span> gameweeks.
+      <b data-draw="rec-delta" data-source="decision" data-field="delta_vs_roll" data-where="recommended=Yes">—</b> <span data-rec-basis="transfers">expected points against rolling over
+      <span data-draw="horizon" data-source="assumptions" data-field="horizon_gws" data-row="0">—</span> gameweeks.</span><span data-rec-basis="wildcard" hidden>expected points over not playing it, by the chip plan (chip timing is not backtested). <a href="#wildcard">See the Wildcard squad</a>.</span>
       <button type="button" class="hb-btn hb-xi-btn" data-option-xi="rec" data-xi-only>See the line-up</button>
     </p>
     <p class="hb-lede">
       Captain <b data-draw="cap" data-source="lineup" data-field="player" data-where="role=Captain">—</b>,
       vice <b data-draw="vice" data-source="lineup" data-field="player" data-where="role=Vice-captain">—</b>.
     </p>
+    <p class="hb-lede" data-league-only hidden>Mini-league: <b data-draw="lg-p4-lead" data-source="league_summary" data-field="p_top4" data-row="0">—</b> to finish top 4, <b data-draw="lg-win-lead" data-source="league_summary" data-field="p_win" data-row="0">—</b> to win, from <span data-draw="lg-rank-lead" data-source="league_summary" data-field="rank" data-row="0">—</span> place now. <span data-draw="lg-pick-lead" data-source="decision" data-field="league_pick">—</span> <a href="#league">See the race</a>.</p>
     <p class="hb-note" data-tie-note hidden><b>Near-tie:</b> <span data-draw="tie-count" data-source="decision" data-field="tie">—</span> too close to the recommendation to call. The rule: <span data-draw="tie-rule" data-source="assumptions" data-field="tie_rule" data-row="0">—</span>. The model can't separate them, so the choice is yours: they are marked "Tie" in the table.</p>
     <p class="hb-note" data-risk-note hidden><span data-draw="risk-note" data-source="assumptions" data-field="risk_note" data-row="0">—</span></p>
     <p class="hb-note">Δ is in expected points over the planning horizon, later gameweeks weighted down, hits included. A hit is only recommended when it beats the free option by more than the hit hurdle in the assumptions. Flags compare each move with what the overall top 10,000 own.</p>
@@ -232,6 +244,7 @@
           <th data-field="transfers_in">In</th>
           <th data-field="transfers_out">Out</th>
           <th data-field="delta_vs_roll" class="num">Δ vs roll</th>
+          <th data-field="league_p_top4" class="num" data-league-col>Top 4</th>
           <th data-field="next_gw_xpts" class="num wide-only">Next GW xPts</th>
           <th data-field="p10" class="num wide-only" data-risk-col>Next GW range</th>
           <th data-field="p_beat_top10k" class="num wide-only" data-risk-col>Beats top 10k</th>
@@ -243,7 +256,7 @@
     </div>
     <p class="hb-note" data-xi-only>Line-up shows the starting eleven, captain and bench the engine would pick for that option in the coming gameweek.</p>
     <p class="hb-lede" data-wc-now hidden>Wildcard: the chip plan says play it now, worth
-      <b data-draw="wc-now-gain" data-source="wildcard_summary" data-field="gain" data-row="0">—</b> expected points over not playing it. These options assume no Wildcard. <a href="#wildcard">See the Wildcard squad</a>.
+      <b data-draw="wc-now-gain" data-source="wildcard_summary" data-field="gain" data-row="0">—</b> expected points over not playing it, so it heads the options; the transfer options are the best without it. <a href="#wildcard">See the Wildcard squad</a>.
       Chip timing is not backtested yet: this is the model's view, not a tested call.</p>
     <dialog class="hb-modal" id="option-xi" aria-labelledby="option-xi-title">
       <div class="hb-modal-body">
@@ -265,6 +278,25 @@
         <p class="hb-note">Big number: expected points next gameweek. Fixture rating 1 easiest to 5 hardest, from our own model. Tags compare with your current team; a dashed outline marks a change.</p>
       </div>
     </dialog>
+    <form class="hb-sub-card hb-call" data-notes-form>
+      <h3>Your call for GW<span data-draw="call-gw" data-source="summary" data-field="next_gw" data-row="0">—</span></h3>
+      <label class="hb-call-field">Decision
+        <select class="dash-select" name="choice" data-notes-choice>
+          <option value="Not decided">Not decided</option>
+          <option value="Following the engine">Following the engine</option>
+          <option value="Going my own way">Going my own way</option>
+        </select>
+      </label>
+      <label class="hb-call-field">Why (optional)
+        <textarea name="text" rows="3" maxlength="2000" data-notes-text placeholder="e.g. keeping Saka for the double, news on Isak"></textarea>
+      </label>
+      <div class="hb-call-actions">
+        <button type="submit" class="hb-btn">Save</button>
+        <span class="hb-note ok" data-notes-saved hidden>Saved.</span>
+        <span class="hb-note bad" data-notes-unsaved hidden>That wasn’t saved. Only editors of this dashboard can save.</span>
+      </div>
+      <p class="hb-note">Saved to this dashboard, so anyone you share it with can read it. After the gameweek the review grades your call against the engine's, in points.</p>
+    </form>
     <div class="hb-grid">
       <div class="hb-sub-card" id="captaincy">
         <h3>Captaincy</h3>
@@ -297,6 +329,69 @@
               <th data-field="eo_top10k" class="num wide-only">Top-10k EO %</th>
             </tr></thead>
             <tbody data-draw="lineup"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hb-card" id="league" data-model-section data-league-section>
+    <h2>Mini-league race</h2>
+    <p class="hb-lede"><span data-draw="lg-name" data-source="league_summary" data-field="league" data-row="0">—</span>: you are <b data-draw="lg-rank" data-source="league_summary" data-field="rank" data-row="0">—</b> of <span data-draw="lg-n" data-source="league_summary" data-field="managers" data-row="0">—</span>, <b data-draw="lg-gap1" data-source="league_summary" data-field="gap_to_first" data-row="0">—</b> first and <b data-draw="lg-gap5" data-source="league_summary" data-field="gap_to_fifth" data-row="0">—</b> fifth, with <span data-draw="lg-left" data-source="league_summary" data-field="gws_left" data-row="0">—</span> gameweeks left.</p>
+    <div class="hb-tiles hb-tiles-3" aria-label="Race odds">
+      <div class="hb-tile"><span class="hb-sub">Top 4 finish</span><span class="hb-big" data-draw="lg-p4" data-source="league_summary" data-field="p_top4" data-row="0">—</span></div>
+      <div class="hb-tile"><span class="hb-sub">Win the league</span><span class="hb-big" data-draw="lg-win" data-source="league_summary" data-field="p_win" data-row="0">—</span></div>
+      <div class="hb-tile"><span class="hb-sub">Expected final place</span><span class="hb-big" data-draw="lg-exp" data-source="league_summary" data-field="exp_rank" data-row="0">—</span></div>
+    </div>
+    <p class="hb-note">After the recommended move, from <span data-draw="lg-draws" data-source="league_summary" data-field="draws" data-row="0">—</span> simulated seasons. <span data-draw="lg-note" data-source="league_summary" data-field="note" data-row="0">—</span> A manager's week-to-week spread is <span data-draw="lg-sd" data-source="league_summary" data-field="form_sd" data-row="0">—</span> points, so form counts for little until it lasts.</p>
+    <h3>Points gap to you, by gameweek</h3>
+    <div class="hb-lg-chart" data-draw="lg-chart" data-source="league_history" role="img" aria-label="Points gap between you and your nearest rivals after each gameweek"></div>
+    <h3>Rivals</h3>
+    <p class="hb-note">This gameweek: your expected points against theirs and how often you outscore them, with their last team plus their usual pre-deadline moves. Bold rows are the rivals nearest you.</p>
+    <div class="hb-scroll">
+      <table data-source="league_rivals" data-row-key="entry" aria-label="Mini-league rivals">
+        <thead><tr>
+          <th data-field="rank" class="num">#</th>
+          <th data-field="team">Team</th>
+          <th data-field="total" class="num">Pts</th>
+          <th data-field="gap" class="num">Gap</th>
+          <th data-field="you_gain" class="num">You vs them</th>
+          <th data-field="p_beat" class="num wide-only">You ahead</th>
+          <th data-field="last_gw_points" class="num wide-only">Last GW</th>
+          <th data-field="last_captain" class="wide-only">Captain</th>
+          <th data-field="chips_left">Chips left</th>
+        </tr></thead>
+        <tbody data-draw="lg-rivals"></tbody>
+      </table>
+    </div>
+    <div class="hb-grid">
+      <div class="hb-sub-card">
+        <h3>Players that swing the race</h3>
+        <p class="hb-note">Your weight on a player (captain 2, starter 1) minus your nearest rivals' average, times his expected points. Positive helps you; negative is a threat.</p>
+        <div class="hb-scroll">
+          <table data-source="league_swing" data-row-key="element" aria-label="Players that swing the race">
+            <thead><tr>
+              <th data-field="name">Player</th>
+              <th data-field="contender_eo" class="num">Rivals EO %</th>
+              <th data-field="your_mult" class="num wide-only">Yours</th>
+              <th data-field="net_xpts" class="num">Net xPts</th>
+            </tr></thead>
+            <tbody data-draw="lg-swing"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="hb-sub-card">
+        <h3>Captain for the league</h3>
+        <p class="hb-note">Each captain's effect on the season odds. Over <span data-draw="lg-left2" data-source="league_summary" data-field="gws_left" data-row="0">—</span> gameweeks one armband moves them by a point or two of percentage at most.</p>
+        <div class="hb-scroll">
+          <table data-source="league_captain" data-row-key="element" aria-label="Captain by league odds">
+            <thead><tr>
+              <th data-field="name">Player</th>
+              <th data-field="p_top4" class="num">Top 4</th>
+              <th data-field="p_win" class="num">Win</th>
+              <th data-field="contender_captain_share" class="num">Rivals captained</th>
+            </tr></thead>
+            <tbody data-draw="lg-captain"></tbody>
           </table>
         </div>
       </div>
@@ -492,6 +587,8 @@
       </div>
       <p class="hb-lede">Gameweek <b data-draw="rv-gw" data-source="review_gw" data-field="gw">—</b>, <span data-draw="rv-status" data-source="review_gw" data-field="status">—</span>: you scored <b data-draw="rv-you" data-source="review_gw" data-field="your_points">—</b> against an average of <b data-draw="rv-avg" data-source="review_gw" data-field="average_points">—</b>. Your own 15 could have scored <b data-draw="rv-best" data-source="review_gw" data-field="best_possible">—</b>, so <b data-draw="rv-left" data-source="review_gw" data-field="left_on_table">—</b> points were left on the table, <b data-draw="rv-capgap" data-source="review_gw" data-field="captain_gap">—</b> of them from the captaincy.</p>
       <p class="hb-lede">Your starting XI was forecast <b data-draw="rv-pred" data-source="review_gw" data-field="predicted_xi_xpts">—</b> points. The gap splits into forecast error of <b data-draw="rv-fe" data-source="review_gw" data-field="forecast_error_xi">—</b> (minutes, clean sheets, bonus and chances) and finishing luck of <b data-draw="rv-luck" data-source="review_gw" data-field="luck_xi">—</b> (goals and assists against xG and xA).</p>
+      <p class="hb-lede">Your call: <b data-draw="rv-call" data-source="review_gw" data-field="your_choice">—</b>. Your transfers <span data-draw="rv-ft" data-source="review_gw" data-field="followed_transfers">—</span> the engine's recommendation; your captain <span data-draw="rv-fc" data-source="review_gw" data-field="followed_captain">—</span> the engine's.</p>
+      <p class="hb-note">Your note: <span data-draw="rv-note" data-source="review_gw" data-field="your_note">—</span></p>
       <p class="hb-note">Graded as soon as FPL adds the bonus, marked provisional until FPL checks the gameweek. Option rows show what the model's XI for that squad would have scored. Running totals add later gameweeks: a transfer over five gameweeks, the Wildcard up to gameweek 19.</p>
       <div class="hb-scroll">
         <table data-source="review_decisions" data-row-key="gw,decision,option" aria-label="Decisions graded">
@@ -530,6 +627,7 @@
       Forecast error <b data-draw="tr-mae" data-source="review_summary" data-field="model_mae" data-row="0">—</b> points per player against
       <b data-draw="tr-base" data-source="review_summary" data-field="baseline_mae" data-row="0">—</b> for the best simple baseline.
       Recommended moves have netted <b data-draw="tr-net" data-source="review_summary" data-field="recommended_moves_net_points" data-row="0">—</b> points in their own gameweek.</p>
+    <p class="hb-lede">You went your own way on transfers in <b data-draw="tr-ov-n" data-source="review_summary" data-field="transfer_overrides" data-row="0">—</b> gameweeks, netting <b data-draw="tr-ov-net" data-source="review_summary" data-field="transfer_override_net" data-row="0">—</b> points against the engine's moves, and on the captain in <b data-draw="tr-cov-n" data-source="review_summary" data-field="captain_overrides" data-row="0">—</b>, netting <b data-draw="tr-cov-net" data-source="review_summary" data-field="captain_override_net" data-row="0">—</b>. Positive means your call beat the engine's.</p>
     <p class="hb-note">Each gameweek is graded against what this page published before its deadline: provisionally once FPL adds the bonus, then again when FPL finalises the points. A move's points count only its first gameweek, so a good long-term move can show a loss here.</p>
     <div class="hb-scroll">
       <table data-source="review" data-row-key="gw" aria-label="Track record">
@@ -862,6 +960,7 @@
   const pc0 = d3.format('.0%');
   const f0 = d3.format('.0f');
   const hasRisk = () => rowsOf('decision').some((r) => r.p10 != null);
+  const hasLeague = () => rowsOf('league_summary').length > 0 && rowsOf('decision').some((r) => r.league_p_top4 != null);
 
   dash.onData(() => {
     const d = dash.data('decision');
@@ -877,6 +976,13 @@
     const ties = rowsOf('decision').filter((x) => x.tie === 'Yes' && x.recommended !== 'Yes').length;
     document.querySelectorAll('[data-tie-note]').forEach((e) => { e.hidden = missing || !ties; });
     document.querySelectorAll('[data-risk-col], [data-risk-only]').forEach((e) => { e.hidden = !hasRisk(); });
+    const recRow = rowsOf('decision').find((x) => x.recommended === 'Yes');
+    const basis = recRow && recRow.delta_basis === 'wildcard' ? 'wildcard' : 'transfers';
+    document.querySelectorAll('[data-rec-basis]').forEach((e) => { e.hidden = e.dataset.recBasis !== basis; });
+    const lg = hasLeague();
+    document.querySelectorAll('[data-league-section]').forEach((e) => { e.hidden = missing || !lg; });
+    document.querySelectorAll('.hb-nav a[href="#league"]').forEach((e) => { e.hidden = missing || !lg; });
+    document.querySelectorAll('[data-league-col], [data-league-only]').forEach((e) => { e.hidden = missing || !lg; });
   });
   const fmtDT = (iso) => new Intl.DateTimeFormat(undefined, {
     weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
@@ -934,13 +1040,15 @@
       td(tr, r.label, 'nowrap');
       td(tr, r.transfers_in);
       td(tr, r.transfers_out);
-      td(tr, f2(r.delta_vs_roll), 'num');
-      td(tr, f1(r.next_gw_xpts), 'num wide-only');
+      td(tr, r.delta_vs_roll == null ? '—' : f2(r.delta_vs_roll) + (r.delta_basis === 'wildcard' ? ' (chip)' : ''), 'num nowrap');
+      if (hasLeague()) td(tr, r.league_p_top4 != null ? pc0(r.league_p_top4) : '—', 'num');
+      td(tr, r.next_gw_xpts == null ? '—' : f1(r.next_gw_xpts), 'num wide-only');
       if (hasRisk()) {
         td(tr, r.p10 != null ? `${f0(r.p10)}–${f0(r.p90)}` : '—', 'num wide-only nowrap');
         td(tr, r.p_beat_top10k != null ? pc0(r.p_beat_top10k) : '—', 'num wide-only');
       }
-      td(tr, r.flags, 'flag');
+      const lp = r.league_pick === 'Yes' && r.recommended !== 'Yes' ? 'League pick: best top-4 chance among the ties' : '';
+      td(tr, [lp, r.flags].filter(Boolean).join(' · ') || '—', 'flag');
       if (rowsOf('option_lineups').some((x) => String(x.option) === String(r.option))) {
         const c = tr.insertCell();
         const btn = document.createElement('button');
@@ -1032,6 +1140,42 @@
   dash.draw('tr-mae', firstField('review_summary', 'model_mae', f2));
   dash.draw('tr-base', firstField('review_summary', 'baseline_mae', f2));
   dash.draw('tr-net', firstField('review_summary', 'recommended_moves_net_points', f1));
+  dash.draw('tr-ov-n', firstField('review_summary', 'transfer_overrides'));
+  dash.draw('tr-ov-net', firstField('review_summary', 'transfer_override_net', (v) => (v > 0 ? '+' : '') + f1(v)));
+  dash.draw('tr-cov-n', firstField('review_summary', 'captain_overrides'));
+  dash.draw('tr-cov-net', firstField('review_summary', 'captain_override_net', (v) => (v > 0 ? '+' : '') + f1(v)));
+
+  // ---- your call (saved rows: data/fpl/notes, one document gwNN) ----
+  const nextGw = () => { const s = rowsOf('summary')[0]; return s ? Number(s.next_gw) : null; };
+  dash.draw('call-gw', (el) => { const g = nextGw(); el.textContent = g ? String(g) : '—'; });
+  dash.onData(() => {
+    const g = nextGw();
+    const n = rowsOf('notes').find((r) => Number(r.gw) === g || r.id === `gw${g}`);
+    document.querySelectorAll('[data-notes-form]').forEach((f) => {
+      f.hidden = !g;
+      if (f.contains(document.activeElement)) return;  // don't overwrite what is being typed
+      f.querySelectorAll('[data-notes-choice]').forEach((e) => { e.value = n && n.choice ? n.choice : 'Not decided'; });
+      f.querySelectorAll('[data-notes-text]').forEach((e) => { e.value = n && n.note ? n.note : ''; });
+    });
+  });
+  document.querySelectorAll('[data-notes-form]').forEach((f) => f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const g = nextGw();
+    const choice = f.querySelector('[data-notes-choice]');
+    const text = f.querySelector('[data-notes-text]');
+    let saved = !!g;
+    if (g) {
+      try {
+        const db = await claude.use('db');
+        await db.doc(`data/fpl/notes/gw${String(g).padStart(2, '0')}`).set({
+          gw: g, choice: choice ? choice.value : '', note: text ? text.value.slice(0, 2000) : '',
+          updated_utc: new Date().toISOString(),
+        });
+      } catch { saved = false; }
+    }
+    f.querySelectorAll('[data-notes-saved]').forEach((e) => { e.hidden = !saved; });
+    f.querySelectorAll('[data-notes-unsaved]').forEach((e) => { e.hidden = saved; });
+  }));
 
   const signedF = (v) => (v > 0 ? '+' : '') + f1(v);
   dash.draw('wc-now-gain', firstField('wildcard_summary', 'gain', signedF));
@@ -1194,6 +1338,138 @@
         .attr('y', y(Math.max(0, best.gain)) - 4).attr('text-anchor', 'middle').text(f1(best.gain));
       el.appendChild(wrap);
     }
+    el.appendChild(tip);
+  });
+
+
+  // ---- mini-league ----
+  const lgField = (f, fmt) => (el) => { const r = rowsOf('league_summary')[0]; el.textContent = r && r[f] != null ? (fmt ? fmt(r[f]) : String(r[f])) : '—'; };
+  const ord = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+  const gapTxt = (g) => (g === 0 ? 'level with' : g > 0 ? `${g} clear of` : `${-g} behind`);
+  dash.draw('lg-p4-lead', lgField('p_top4', pc0));
+  dash.draw('lg-win-lead', lgField('p_win', pc0));
+  dash.draw('lg-rank-lead', lgField('rank', ord));
+  dash.draw('lg-pick-lead', (el) => {
+    const p = rowsOf('decision').find((r) => r.league_pick === 'Yes');
+    el.textContent = p && p.recommended !== 'Yes'
+      ? `Among the tied options, "${p.label}${p.transfers_in !== 'None' ? ' (' + p.transfers_in + ')' : ''}" gives the best top-4 chance (${pc0(p.league_p_top4)}): the league pick.`
+      : p ? 'The recommended option is also the best for the league race.' : '';
+  });
+  dash.draw('lg-name', lgField('league'));
+  dash.draw('lg-rank', lgField('rank', ord));
+  dash.draw('lg-n', lgField('managers'));
+  dash.draw('lg-gap1', (el) => { const r = rowsOf('league_summary')[0]; el.textContent = r ? gapTxt(r.gap_to_first) : '—'; });
+  dash.draw('lg-gap5', (el) => { const r = rowsOf('league_summary')[0]; el.textContent = r && r.gap_to_fifth != null ? gapTxt(r.gap_to_fifth) : '—'; });
+  dash.draw('lg-left', lgField('gws_left'));
+  dash.draw('lg-left2', lgField('gws_left'));
+  dash.draw('lg-p4', lgField('p_top4', pc0));
+  dash.draw('lg-win', lgField('p_win', pc0));
+  dash.draw('lg-exp', lgField('exp_rank', f1));
+  dash.draw('lg-draws', lgField('draws', d3.format(',')));
+  dash.draw('lg-note', lgField('note'));
+  dash.draw('lg-sd', lgField('form_sd', f0));
+  const sgn = (v, f) => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v));
+
+  dash.draw('lg-rivals', (tbody) => {
+    tbody.replaceChildren();
+    for (const r of [...rowsOf('league_rivals')].sort((a, b) => a.rank - b.rank)) {
+      const tr = tbody.insertRow();
+      tr.dataset.key = String(r.entry);
+      tr.className = r.is_you ? 'hb-you' : r.contender ? 'hb-contender' : '';
+      td(tr, String(r.rank), 'num');
+      td(tr, r.is_you ? `${r.team} (you)` : r.team, 'nowrap');
+      td(tr, String(r.total), 'num');
+      td(tr, r.is_you ? '—' : sgn(r.gap, f0), 'num ' + (r.gap > 0 ? 'bad' : 'muted'));
+      td(tr, r.you_gain == null ? '—' : sgn(r.you_gain, f1), 'num');
+      td(tr, r.p_beat == null ? '—' : pc0(r.p_beat), 'num wide-only');
+      td(tr, r.last_gw_points == null ? '—' : String(r.last_gw_points) + (r.last_gw_hits ? ` (−${r.last_gw_hits})` : ''), 'num wide-only');
+      td(tr, (r.last_captain || '—') + (r.last_chip ? ` · ${r.last_chip}` : ''), 'nowrap wide-only');
+      td(tr, r.chips_left, 'nowrap muted');
+    }
+  });
+
+  dash.draw('lg-swing', (tbody) => {
+    tbody.replaceChildren();
+    for (const r of rowsOf('league_swing').slice(0, 12)) {
+      const tr = tbody.insertRow();
+      tr.dataset.key = String(r.element);
+      td(tr, `${r.name} (${r.team})`, 'nowrap');
+      td(tr, f0(r.contender_eo), 'num');
+      td(tr, r.your_mult ? (r.your_mult >= 2 ? 'C' : 'XI') : '—', 'num wide-only');
+      td(tr, sgn(r.net_xpts, f1), 'num ' + (r.net_xpts < 0 ? 'bad' : 'ok'));
+    }
+  });
+
+  dash.draw('lg-captain', (tbody) => {
+    tbody.replaceChildren();
+    for (const r of rowsOf('league_captain')) {
+      const tr = tbody.insertRow();
+      tr.dataset.key = String(r.element);
+      if (r.engine_captain) tr.className = 'hb-rec';
+      td(tr, r.name, 'nowrap');
+      td(tr, d3.format('.1%')(r.p_top4), 'num');
+      td(tr, d3.format('.1%')(r.p_win), 'num');
+      td(tr, pc0(r.contender_captain_share), 'num');
+    }
+  });
+
+  dash.draw('lg-chart', (el) => {
+    el.replaceChildren();
+    const hist = rowsOf('league_history');
+    const rivals = rowsOf('league_rivals');
+    const me = rivals.find((r) => r.is_you);
+    if (!hist.length || !me) { el.textContent = '—'; return; }
+    // You plus the four rivals nearest you now; colour follows the team, in table order.
+    const near = rivals.filter((r) => !r.is_you).sort((a, b) => Math.abs(a.gap) - Math.abs(b.gap)).slice(0, 4);
+    const teams = [me, ...near.sort((a, b) => a.rank - b.rank)];
+    const color = new Map(teams.map((t, i) => [t.entry, i === 0 ? 'var(--color-fg)' : dash.colors[i - 1]]));
+    const mine = new Map(hist.filter((h) => h.entry === me.entry).map((h) => [h.event, h.total]));
+    const series = teams.map((t) => ({
+      t, pts: hist.filter((h) => h.entry === t.entry && mine.has(h.event))
+        .map((h) => ({ gw: h.event, gap: h.total - mine.get(h.event) })).sort((a, b) => a.gw - b.gw),
+    }));
+    const width = Math.max(280, el.clientWidth), height = 200, m = { t: 10, r: 22, b: 22, l: 34 };
+    const gws = d3.extent(series[0].pts, (d) => d.gw);
+    const x = d3.scaleLinear(gws, [m.l, width - m.r]);
+    const ext = d3.extent(series.flatMap((s) => s.pts.map((d) => d.gap)));
+    const y = d3.scaleLinear([Math.min(-5, ext[0]), Math.max(5, ext[1])], [height - m.b, m.t]).nice();
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${width} ${height}`);
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
+      .attr('x1', m.l).attr('x2', width - m.r).attr('y1', (v) => y(v)).attr('y2', (v) => y(v))
+      .attr('stroke', 'var(--color-border-line)').attr('stroke-width', (v) => (v === 0 ? 1.5 : 1));
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('class', 'chart-label')
+      .attr('x', m.l - 4).attr('y', (v) => y(v) + 3).attr('text-anchor', 'end').text((v) => (v > 0 ? '+' : '') + v);
+    svg.append('g').selectAll('text').data(x.ticks(Math.min(8, gws[1] - gws[0])).filter(Number.isInteger)).join('text')
+      .attr('class', 'chart-label').attr('x', (g) => x(g)).attr('y', height - 6).attr('text-anchor', 'middle').text((g) => 'GW' + g);
+    const line = d3.line().x((d) => x(d.gw)).y((d) => y(d.gap));
+    for (const s of [...series].reverse()) {
+      svg.append('path').datum(s.pts).attr('fill', 'none').attr('stroke', color.get(s.t.entry))
+        .attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-dasharray', s.t.is_you ? '4 3' : null).attr('d', line);
+    }
+    const tip = tipFor(el);
+    const cross = svg.append('line').attr('y1', m.t).attr('y2', height - m.b).attr('stroke', 'var(--color-fg-muted)').attr('visibility', 'hidden');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', width - m.l - m.r).attr('height', height - m.t - m.b)
+      .attr('fill', 'transparent')
+      .on('pointermove', (event) => {
+        const [px] = d3.pointer(event);
+        const g = Math.round(x.invert(px));
+        cross.attr('x1', x(g)).attr('x2', x(g)).attr('visibility', 'visible');
+        const lines = series.filter((s) => !s.t.is_you).map((s) => { const d = s.pts.find((p) => p.gw === g); return d ? { t: s.t.team, gap: d.gap } : null; })
+          .filter(Boolean).sort((a, b) => b.gap - a.gap).map((d) => `${d.t}: ${d.gap === 0 ? 'level' : d.gap > 0 ? d.gap + ' ahead of you' : -d.gap + ' behind you'}`);
+        placeTip(el, tip, event, [`After gameweek ${g}`, ...lines]);
+      })
+      .on('pointerleave', () => { tip.hidden = true; cross.attr('visibility', 'hidden'); });
+    const legend = document.createElement('div');
+    legend.className = 'hb-legend';
+    for (const t of teams) {
+      const sp = document.createElement('span');
+      const sw = document.createElement('span');
+      sw.className = 'hb-swatch';
+      sw.style.background = color.get(t.entry);
+      sp.append(sw, t.is_you ? 'You (0 line, dashed)' : `${t.team} (${ord(t.rank)})`);
+      legend.appendChild(sp);
+    }
+    el.appendChild(legend);
     el.appendChild(tip);
   });
 
@@ -1776,7 +2052,7 @@
   const rvSel = () => rvRows('review_gw').find((r) => Number(r.gw) === rvGw()) || null;
   const rvN1 = d3.format('.1f');
   const rvSigned = (v) => (v > 0 ? '+' : '') + rvN1(v);
-  const RV_DRAWS = ['rv-gw', 'rv-status', 'rv-you', 'rv-avg', 'rv-best', 'rv-left', 'rv-capgap', 'rv-pred', 'rv-fe', 'rv-luck', 'rv-decisions', 'rv-players'];
+  const RV_DRAWS = ['rv-call', 'rv-ft', 'rv-fc', 'rv-note', 'rv-gw', 'rv-status', 'rv-you', 'rv-avg', 'rv-best', 'rv-left', 'rv-capgap', 'rv-pred', 'rv-fe', 'rv-luck', 'rv-decisions', 'rv-players'];
 
   dash.onData(() => {
     const has = rvRows('review_gw').length > 0;
@@ -1806,6 +2082,11 @@
   dash.draw('rv-pred', rvField('predicted_xi_xpts', rvN1));
   dash.draw('rv-fe', rvField('forecast_error_xi', rvSigned));
   dash.draw('rv-luck', rvField('luck_xi', rvSigned));
+  const followed = (v) => (v === true ? 'matched' : v === false ? 'differed from' : '—');
+  dash.draw('rv-call', (el) => { const r = rvSel(); el.textContent = r && r.your_choice ? r.your_choice : 'none saved'; });
+  dash.draw('rv-ft', rvField('followed_transfers', followed));
+  dash.draw('rv-fc', rvField('followed_captain', followed));
+  dash.draw('rv-note', (el) => { const r = rvSel(); el.textContent = r && r.your_note ? r.your_note : 'none saved'; });
 
   const rvVerdict = (v) => (/better than yours|not followed/.test(v) ? 'warn' : /loss/.test(v) ? 'bad'
     : /worse than yours|gain|followed/.test(v) ? 'ok' : 'muted');

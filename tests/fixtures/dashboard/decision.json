@@ -18,7 +18,11 @@
   "p_beat_top10k": 0.661,
   "pairings": "Facing each other: Schade v Haaland. Sharing a clean sheet: Raya + Gabriel",
   "tie": "",
-  "beat_share": null
+  "beat_share": null,
+  "league_p_top4": 0.754,
+  "league_p_win": 0.258,
+  "league_exp_rank": 3.28,
+  "league_pick": ""
  },
  {
   "option": 2,
@@ -39,7 +43,11 @@
   "p_beat_top10k": 0.71,
   "pairings": "Sharing a clean sheet: Raya + Gabriel",
   "tie": "Yes",
-  "beat_share": null
+  "beat_share": null,
+  "league_p_top4": 0.753,
+  "league_p_win": 0.256,
+  "league_exp_rank": 3.3,
+  "league_pick": "Yes"
  },
  {
   "option": 3,
@@ -60,7 +68,11 @@
   "p_beat_top10k": 0.694,
   "pairings": "Facing each other: Schade v Haaland. Sharing a clean sheet: Raya + Gabriel",
   "tie": "Yes",
-  "beat_share": null
+  "beat_share": null,
+  "league_p_top4": 0.751,
+  "league_p_win": 0.255,
+  "league_exp_rank": 3.31,
+  "league_pick": ""
  },
  {
   "option": 4,
@@ -81,7 +93,11 @@
   "p_beat_top10k": 0.743,
   "pairings": "Sharing a clean sheet: Raya + Gabriel",
   "tie": "",
-  "beat_share": null
+  "beat_share": null,
+  "league_p_top4": 0.744,
+  "league_p_win": 0.248,
+  "league_exp_rank": 3.36,
+  "league_pick": ""
  },
  {
   "option": 5,
@@ -102,6 +118,10 @@
   "p_beat_top10k": 0.715,
   "pairings": "Facing each other: De Cuyper, Groß v Gibbs-White. Sharing a clean sheet: Raya + Gabriel",
   "tie": "",
-  "beat_share": null
+  "beat_share": null,
+  "league_p_top4": 0.744,
+  "league_p_win": 0.247,
+  "league_exp_rank": 3.36,
+  "league_pick": ""
  }
 ]

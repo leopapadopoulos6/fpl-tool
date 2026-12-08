@@ -35,12 +35,12 @@ TOKENS = """
   --color-border-line: #e3e0d8; --color-ok: #2f7d32; --color-warn: #a86400; --color-bad: #c3362b;
   --cds-surface-popover: #fff; --cds-border: #d9d6ce; --cds-shadow-popover: 0 4px 16px rgb(0 0 0 / .12);
   --cds-text-secondary: #6b6a66; --cds-chart-muted: #d8d5cd; --cds-chart-grid: #ece9e2;
-  --cds-chart-axis: #c9c6be; --cds-chart-reference: #9a978f; --chart-1: #2c6fbb; --chart-2: #c26a2b; }
+  --cds-chart-axis: #c9c6be; --cds-chart-reference: #9a978f; --chart-1: #2c6fbb; --chart-2: #c26a2b; --chart-3: #3a8f5c; --chart-4: #8a5cc2; }
 :root[data-theme=dark] { --color-fg: #ecebe6; --color-fg-muted: #a3a29c; --color-bg: #1e1d1b;
   --color-panel: #272623; --color-border-line: #3a3935; --color-ok: #6fbf73; --color-warn: #e0a040;
   --color-bad: #ee6b5f; --cds-surface-popover: #2f2e2a; --cds-border: #45443f;
   --cds-text-secondary: #a3a29c; --cds-chart-muted: #3d3c38; --cds-chart-grid: #33322e;
-  --cds-chart-axis: #4a4944; --cds-chart-reference: #77766f; --chart-1: #6ea8e8; }
+  --cds-chart-axis: #4a4944; --cds-chart-reference: #77766f; --chart-1: #6ea8e8; --chart-2: #e39a5e; --chart-3: #6cc08d; --chart-4: #b493e6; }
 html, body { margin: 0; }
 body { background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans);
   font-size: var(--cds-font-size-body); line-height: 1.45; }
@@ -77,7 +77,7 @@ STUB = r"""
     },
     draw(name, fn) { if (fn) draws.set(name, typeof fn === 'function' ? fn : fn.update || fn.mount); else run(name); },
     onData(fn) { onDatas.push(fn); },
-    colors: ['var(--chart-1)', 'var(--chart-2)'],
+    colors: ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'],
     params() { return { ...params }; },
     setParams(o) { Object.assign(params, o); log.push(['setParams', o]); setTimeout(tick); },
     resetParams() {},
@@ -86,6 +86,12 @@ STUB = r"""
   };
   const setData = (id, rows) => { if (rows == null) delete DATA[id]; else DATA[id] = rows; tick(); };
   window.__dash = { log, errors, tick, params, setData, data: DATA };
+  // saved rows: db.doc(path).set(row) lands in the dataset named by the collection's last part
+  window.claude = { use: async (k) => (k === 'db' ? { doc: (path) => ({ set: async (row) => {
+    log.push(['db.set', path, row]);
+    const parts = path.split('/'), id = parts.pop(), coll = parts.pop();
+    setData(coll, [...(DATA[coll] || []).filter((r) => r.id !== id), { id, ...row }]);
+  } }) } : { id: async () => 'u_preview' }) };
   let w = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; tick(); } });
   new MutationObserver((ms) => {

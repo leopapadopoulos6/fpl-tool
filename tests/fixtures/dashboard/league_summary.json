@@ -1,0 +1,23 @@
+[
+ {
+  "league_id": 999999,
+  "league": "Mini-league",
+  "managers": 18,
+  "rank": 2,
+  "total": 873,
+  "gap_to_first": -6,
+  "gap_to_fifth": 35,
+  "p_top4": 0.754,
+  "p_win": 0.258,
+  "p_top4_after_gw": 0.995,
+  "exp_rank": 3.28,
+  "gws_left": 24,
+  "form_sd": 11.2,
+  "form_shrink": 0.43,
+  "picks_gw": 14,
+  "draws": 20000,
+  "league_pick": 1,
+  "league_pick_differs": false,
+  "note": "Not backtested. Rivals' teams as last seen (GW14) plus 1.3 points for the moves they make before a deadline (measured in this league, GW11-14); their chips are not modelled. The rest of the season is each manager's own level from this league's history plus gameweek noise."
+ }
+]

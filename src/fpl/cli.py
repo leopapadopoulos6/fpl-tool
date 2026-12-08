@@ -355,6 +355,24 @@ def _eo(gw: int, sample: int, offline: bool):
     return None, None
 
 
+def _league(you: int, gw: int, offline: bool):
+    """The mini-league (standings, histories, chips, last-seen picks), cached to
+    processed/league.json and reused offline or when the fetch fails."""
+    from fpl.data.league import League, fetch_league
+
+    settings = get_settings()
+    path = settings.data_dir / "processed" / "league.json"
+    if not offline and settings.league_id:
+        try:
+            with FPLClient(settings) as c, console.status("mini-league..."):
+                lg = fetch_league(c, settings.league_id, you, gw)
+            lg.save(path)
+            return lg
+        except Exception as exc:  # noqa: BLE001
+            console.print(f"[yellow]mini-league fetch failed:[/] {exc}")
+    return League.load(path)
+
+
 @app.command("dashboard-data")
 def dashboard_data(
     out: Annotated[Path, typer.Option("--out", help="Directory for the dataset JSON files")],
@@ -385,11 +403,12 @@ def dashboard_data(
         pm, tm = _engine_inputs(refresh_tables, offline)
         cur = ctx.bootstrap.current_event()
         eo, meta = _eo(cur.id if cur else 1, eo_sample, offline)
+        league = _league(eid, cur.id if cur else 1, offline)
         with console.status("backtests, forecast, optimizer, chips..."):
             data.update(build(ctx.bootstrap, ctx.fixtures, pm, tm, ctx.state, ctx.rules,
                               get_settings().data_dir, eo, meta, chips=chips,
                               squad_rows=data["squad"], wc_runs=wc_runs,
-                              final=final))
+                              final=final, league=league))
         gate = data["assumptions"][0]["gate"]
         console.print(f"backtest gate: {gate}")
         reviews, posts, pending = _reviews(ctx, pm, offline)
@@ -446,10 +465,12 @@ def review_pending(ctx: Context, status: dict | None) -> int | None:
 def _reviews(ctx: Context, pm, offline: bool) -> tuple[list[dict], list[dict], int | None]:
     """Grade every gameweek that has a ledger entry and is ready (see ``review_status``).
     Returns (old-style review rows, post-mortems, pending GW)."""
+    from fpl.report import notes as notes_mod
     from fpl.report.ledger import load_all, review
     from fpl.report.postmortem import review_gw
 
     entries = load_all(get_settings().data_dir / "ledger")
+    notes = notes_mod.load(get_settings().data_dir / "notes")
     b = ctx.bootstrap
     events = {e.id: e for e in b.events}
     hist = {h.event: h for h in ctx.history.current}
@@ -478,9 +499,10 @@ def _reviews(ctx: Context, pm, offline: bool) -> tuple[list[dict], list[dict], i
             later = {g: {"live": lives[g], "entry": entries.get(g),
                          "your_points": picks[g]["entry_history"]["points"]}
                      for g in ready if g > gw}
-            posts.append(review_gw(entry, lives[gw], picks[gw], all_moves, positions, names,
-                                   teams, ctx.rules, average_points=avg, status=st,
-                                   later=later))
+            post = review_gw(entry, lives[gw], picks[gw], all_moves, positions, names,
+                             teams, ctx.rules, average_points=avg, status=st, later=later)
+            notes_mod.merge(post["summary"], notes.get(gw))
+            posts.append(post)
     return rows, posts, review_pending(ctx, status)
 
 

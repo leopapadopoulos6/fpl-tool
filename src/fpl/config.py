@@ -18,6 +18,8 @@ def _repo_root() -> Path:
 class Settings:
     entry_id: int = field(default_factory=lambda: int(
         os.getenv("FPL_TEAM_ID") or os.getenv("FPL_ENTRY_ID") or DEFAULT_ENTRY_ID))
+    # The mini-league the manager plays to win (top 4 at least).
+    league_id: int = field(default_factory=lambda: int(os.getenv("FPL_LEAGUE_ID") or 464118))
     base_url: str = field(default_factory=lambda: os.getenv("FPL_BASE_URL", BASE_URL))
     data_dir: Path = field(
         default_factory=lambda: Path(os.getenv("FPL_DATA_DIR", _repo_root() / "data"))
