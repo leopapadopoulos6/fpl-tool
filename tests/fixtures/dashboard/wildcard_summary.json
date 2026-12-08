@@ -1,0 +1,28 @@
+[
+ {
+  "wc_gw": 14,
+  "now": "Yes",
+  "gain": 11.89,
+  "next_best_gw": 15,
+  "cost_of_next_best": -2.52,
+  "squad_cost_m": 101.5,
+  "bank_after_m": 0.0,
+  "sold": "Bogle, Calafiori, Calvert-Lewin, N.Jackson, Rogers, Schade, Tavernier, Van Hecke",
+  "bought": "Hill, Silva, McGinn, Gibbs-White, Barry, Isak, Rudoni, Jacquet",
+  "kept": "Raya, Gabriel, Groß, Barnes, Haaland, Verbruggen, De Cuyper",
+  "captain": "Haaland",
+  "vice": "Silva",
+  "wc_gw_xpts": 55.7,
+  "tc_gw": 16,
+  "bb_gw": 17,
+  "gap": 0.0005,
+  "gap_pts": 0.29,
+  "runs": 10,
+  "beats_later": "10 of 10",
+  "later_gw": 15,
+  "core": "Gabriel, Groß, Barry, Haaland",
+  "tossups": "Verbruggen, De Cuyper, Jacquet",
+  "ties": 5,
+  "tie_band": 0.5
+ }
+]

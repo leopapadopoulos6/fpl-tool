@@ -1,0 +1,26 @@
+[
+ {
+  "chip": "Wildcard",
+  "best_gw": 14,
+  "gain": 11.89,
+  "next_best_gw": 15,
+  "cost_of_next_best": -2.52,
+  "now": "Yes"
+ },
+ {
+  "chip": "Triple Captain",
+  "best_gw": 16,
+  "gain": 6.16,
+  "next_best_gw": 19,
+  "cost_of_next_best": -0.68,
+  "now": ""
+ },
+ {
+  "chip": "Bench Boost",
+  "best_gw": 17,
+  "gain": 13.57,
+  "next_best_gw": 19,
+  "cost_of_next_best": -0.2,
+  "now": ""
+ }
+]

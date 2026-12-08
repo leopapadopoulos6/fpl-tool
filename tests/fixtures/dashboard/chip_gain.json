@@ -1,0 +1,74 @@
+[
+ {
+  "chip": "Triple Captain",
+  "gw": 15,
+  "gain": 5.45,
+  "gw_xpts": 60.7
+ },
+ {
+  "chip": "Triple Captain",
+  "gw": 16,
+  "gain": 6.16,
+  "gw_xpts": 65.0
+ },
+ {
+  "chip": "Triple Captain",
+  "gw": 18,
+  "gain": 4.79,
+  "gw_xpts": 57.5
+ },
+ {
+  "chip": "Triple Captain",
+  "gw": 19,
+  "gain": 5.48,
+  "gw_xpts": 64.0
+ },
+ {
+  "chip": "Bench Boost",
+  "gw": 15,
+  "gain": 12.95,
+  "gw_xpts": 70.3
+ },
+ {
+  "chip": "Bench Boost",
+  "gw": 17,
+  "gain": 13.57,
+  "gw_xpts": 67.5
+ },
+ {
+  "chip": "Bench Boost",
+  "gw": 18,
+  "gain": 12.96,
+  "gw_xpts": 66.7
+ },
+ {
+  "chip": "Bench Boost",
+  "gw": 19,
+  "gain": 13.37,
+  "gw_xpts": 72.5
+ },
+ {
+  "chip": "Wildcard",
+  "gw": 14,
+  "gain": 11.89,
+  "gw_xpts": 55.7
+ },
+ {
+  "chip": "Wildcard",
+  "gw": 15,
+  "gain": 9.36,
+  "gw_xpts": 55.0
+ },
+ {
+  "chip": "Wildcard",
+  "gw": 18,
+  "gain": 3.89,
+  "gw_xpts": 52.1
+ },
+ {
+  "chip": "Wildcard",
+  "gw": 19,
+  "gain": 3.84,
+  "gw_xpts": 57.9
+ }
+]

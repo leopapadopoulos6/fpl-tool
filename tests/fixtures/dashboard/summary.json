@@ -1,0 +1,20 @@
+[
+ {
+  "team": "Test XI",
+  "entry_id": 1020085,
+  "overall_rank": 100000,
+  "last_gw": 13,
+  "last_gw_points": 50,
+  "total_points": 822,
+  "next_gw": 14,
+  "deadline_utc": "2026-12-05T11:00:00Z",
+  "bank_m": 0.9,
+  "free_transfers": 1,
+  "transfers_made_next_gw": 0,
+  "selling_value_m": 101.5,
+  "market_value_m": 104.4,
+  "hit_points_season": 4,
+  "hits_taken": 1,
+  "as_of_utc": "2026-12-05T06:49:56.270633Z"
+ }
+]

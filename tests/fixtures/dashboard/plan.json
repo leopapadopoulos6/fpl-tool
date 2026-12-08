@@ -1,0 +1,62 @@
+[
+ {
+  "gw": 14,
+  "free_transfers": 1,
+  "transfers_in": "Barry",
+  "transfers_out": "N.Jackson",
+  "hits": 0,
+  "captain": "Haaland",
+  "xpts": 53.5,
+  "bank_m": 2.1
+ },
+ {
+  "gw": 15,
+  "free_transfers": 1,
+  "transfers_in": "Gibbs-White",
+  "transfers_out": "Schade",
+  "hits": 0,
+  "captain": "Haaland",
+  "xpts": 52.6,
+  "bank_m": 0.1
+ },
+ {
+  "gw": 16,
+  "free_transfers": 1,
+  "transfers_in": "Silva",
+  "transfers_out": "Calafiori",
+  "hits": 0,
+  "captain": "Haaland",
+  "xpts": 64.4,
+  "bank_m": 0.5
+ },
+ {
+  "gw": 17,
+  "free_transfers": 1,
+  "transfers_in": "Jacquet",
+  "transfers_out": "Bogle",
+  "hits": 0,
+  "captain": "Haaland",
+  "xpts": 65.2,
+  "bank_m": 0.1
+ },
+ {
+  "gw": 18,
+  "free_transfers": 1,
+  "transfers_in": "Roll",
+  "transfers_out": "",
+  "hits": 0,
+  "captain": "Haaland",
+  "xpts": 52.0,
+  "bank_m": 0.1
+ },
+ {
+  "gw": 19,
+  "free_transfers": 2,
+  "transfers_in": "Roll",
+  "transfers_out": "",
+  "hits": 0,
+  "captain": "Gabriel",
+  "xpts": 57.0,
+  "bank_m": 0.1
+ }
+]

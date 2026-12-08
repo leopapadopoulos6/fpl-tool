@@ -1,0 +1,110 @@
+[
+ {
+  "model": "xPts",
+  "predicted": 0.36,
+  "actual": 0.13,
+  "n": 549
+ },
+ {
+  "model": "xPts",
+  "predicted": 0.64,
+  "actual": 0.6,
+  "n": 548
+ },
+ {
+  "model": "xPts",
+  "predicted": 0.95,
+  "actual": 1.09,
+  "n": 548
+ },
+ {
+  "model": "xPts",
+  "predicted": 1.48,
+  "actual": 1.66,
+  "n": 548
+ },
+ {
+  "model": "xPts",
+  "predicted": 2.26,
+  "actual": 2.41,
+  "n": 548
+ },
+ {
+  "model": "xPts",
+  "predicted": 2.83,
+  "actual": 3.1,
+  "n": 548
+ },
+ {
+  "model": "xPts",
+  "predicted": 3.27,
+  "actual": 3.35,
+  "n": 548
+ },
+ {
+  "model": "xPts",
+  "predicted": 4.0,
+  "actual": 4.11,
+  "n": 549
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.048,
+  "actual": 0.034,
+  "n": 1082
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.142,
+  "actual": 0.156,
+  "n": 526
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.245,
+  "actual": 0.331,
+  "n": 281
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.35,
+  "actual": 0.406,
+  "n": 170
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.448,
+  "actual": 0.42,
+  "n": 162
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.552,
+  "actual": 0.546,
+  "n": 152
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.651,
+  "actual": 0.66,
+  "n": 197
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.754,
+  "actual": 0.76,
+  "n": 263
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.858,
+  "actual": 0.865,
+  "n": 525
+ },
+ {
+  "model": "Start probability",
+  "predicted": 0.934,
+  "actual": 0.943,
+  "n": 1028
+ }
+]

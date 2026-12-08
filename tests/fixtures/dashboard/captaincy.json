@@ -1,0 +1,68 @@
+[
+ {
+  "element": 411,
+  "player": "Haaland",
+  "mean": 5.13,
+  "p10": 2.0,
+  "p90": 12.2,
+  "p_haul": 0.131,
+  "p_blank": 0.533,
+  "eo_top10k": 172.0,
+  "chosen": "Captain"
+ },
+ {
+  "element": 346,
+  "player": "Calvert-Lewin",
+  "mean": 5.09,
+  "p10": 1.0,
+  "p90": 11.9,
+  "p_haul": 0.148,
+  "p_blank": 0.523,
+  "eo_top10k": 6.8,
+  "chosen": "Vice"
+ },
+ {
+  "element": 4,
+  "player": "Gabriel",
+  "mean": 4.85,
+  "p10": 1.8,
+  "p90": 8.8,
+  "p_haul": 0.07,
+  "p_blank": 0.349,
+  "eo_top10k": 21.8,
+  "chosen": ""
+ },
+ {
+  "element": 249,
+  "player": "Barry",
+  "mean": 4.78,
+  "p10": 1.0,
+  "p90": 11.9,
+  "p_haul": 0.128,
+  "p_blank": 0.555,
+  "eo_top10k": 62.0,
+  "chosen": ""
+ },
+ {
+  "element": 68,
+  "player": "Tavernier",
+  "mean": 4.73,
+  "p10": 1.0,
+  "p90": 10.8,
+  "p_haul": 0.123,
+  "p_blank": 0.439,
+  "eo_top10k": 62.6,
+  "chosen": ""
+ },
+ {
+  "element": 453,
+  "player": "Barnes",
+  "mean": 4.6,
+  "p10": 1.0,
+  "p90": 9.9,
+  "p_haul": 0.092,
+  "p_blank": 0.443,
+  "eo_top10k": 3.4,
+  "chosen": ""
+ }
+]

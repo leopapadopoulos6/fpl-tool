@@ -1,0 +1,1202 @@
+[
+ {
+  "team": "ARS",
+  "gw": 14,
+  "opponent": "TOT (A)",
+  "xg_for": 1.55,
+  "xg_against": 0.86,
+  "p_clean_sheet": 0.425,
+  "attack_rating": 3,
+  "defence_rating": 1
+ },
+ {
+  "team": "ARS",
+  "gw": 15,
+  "opponent": "BOU (H)",
+  "xg_for": 2.03,
+  "xg_against": 1.03,
+  "p_clean_sheet": 0.359,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "ARS",
+  "gw": 16,
+  "opponent": "MUN (H)",
+  "xg_for": 1.9,
+  "xg_against": 1.03,
+  "p_clean_sheet": 0.356,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "ARS",
+  "gw": 17,
+  "opponent": "CRY (A)",
+  "xg_for": 1.73,
+  "xg_against": 1.11,
+  "p_clean_sheet": 0.328,
+  "attack_rating": 2,
+  "defence_rating": 1
+ },
+ {
+  "team": "ARS",
+  "gw": 18,
+  "opponent": "FUL (A)",
+  "xg_for": 1.61,
+  "xg_against": 0.97,
+  "p_clean_sheet": 0.379,
+  "attack_rating": 2,
+  "defence_rating": 1
+ },
+ {
+  "team": "ARS",
+  "gw": 19,
+  "opponent": "IPS (H)",
+  "xg_for": 2.28,
+  "xg_against": 0.65,
+  "p_clean_sheet": 0.524,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "AVL",
+  "gw": 14,
+  "opponent": "CRY (H)",
+  "xg_for": 1.65,
+  "xg_against": 1.49,
+  "p_clean_sheet": 0.226,
+  "attack_rating": 2,
+  "defence_rating": 3
+ },
+ {
+  "team": "AVL",
+  "gw": 15,
+  "opponent": "COV (A)",
+  "xg_for": 1.48,
+  "xg_against": 1.23,
+  "p_clean_sheet": 0.291,
+  "attack_rating": 3,
+  "defence_rating": 2
+ },
+ {
+  "team": "AVL",
+  "gw": 16,
+  "opponent": "CHE (A)",
+  "xg_for": 1.31,
+  "xg_against": 2.0,
+  "p_clean_sheet": 0.136,
+  "attack_rating": 4,
+  "defence_rating": 5
+ },
+ {
+  "team": "AVL",
+  "gw": 17,
+  "opponent": "LEE (H)",
+  "xg_for": 1.56,
+  "xg_against": 1.42,
+  "p_clean_sheet": 0.241,
+  "attack_rating": 2,
+  "defence_rating": 3
+ },
+ {
+  "team": "AVL",
+  "gw": 18,
+  "opponent": "LIV (H)",
+  "xg_for": 1.42,
+  "xg_against": 1.58,
+  "p_clean_sheet": 0.206,
+  "attack_rating": 3,
+  "defence_rating": 4
+ },
+ {
+  "team": "AVL",
+  "gw": 19,
+  "opponent": "BOU (A)",
+  "xg_for": 1.35,
+  "xg_against": 1.97,
+  "p_clean_sheet": 0.14,
+  "attack_rating": 4,
+  "defence_rating": 5
+ },
+ {
+  "team": "BOU",
+  "gw": 14,
+  "opponent": "HUL (H)",
+  "xg_for": 2.16,
+  "xg_against": 1.04,
+  "p_clean_sheet": 0.353,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "BOU",
+  "gw": 15,
+  "opponent": "ARS (A)",
+  "xg_for": 1.03,
+  "xg_against": 2.03,
+  "p_clean_sheet": 0.131,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "BOU",
+  "gw": 16,
+  "opponent": "COV (H)",
+  "xg_for": 2.18,
+  "xg_against": 1.04,
+  "p_clean_sheet": 0.353,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "BOU",
+  "gw": 17,
+  "opponent": "TOT (A)",
+  "xg_for": 1.52,
+  "xg_against": 1.39,
+  "p_clean_sheet": 0.249,
+  "attack_rating": 3,
+  "defence_rating": 2
+ },
+ {
+  "team": "BOU",
+  "gw": 18,
+  "opponent": "CRY (A)",
+  "xg_for": 1.7,
+  "xg_against": 1.81,
+  "p_clean_sheet": 0.164,
+  "attack_rating": 2,
+  "defence_rating": 4
+ },
+ {
+  "team": "BOU",
+  "gw": 19,
+  "opponent": "AVL (H)",
+  "xg_for": 1.97,
+  "xg_against": 1.35,
+  "p_clean_sheet": 0.26,
+  "attack_rating": 1,
+  "defence_rating": 2
+ },
+ {
+  "team": "BRE",
+  "gw": 14,
+  "opponent": "MCI (H)",
+  "xg_for": 1.6,
+  "xg_against": 1.8,
+  "p_clean_sheet": 0.165,
+  "attack_rating": 2,
+  "defence_rating": 4
+ },
+ {
+  "team": "BRE",
+  "gw": 15,
+  "opponent": "FUL (A)",
+  "xg_for": 1.51,
+  "xg_against": 1.56,
+  "p_clean_sheet": 0.211,
+  "attack_rating": 3,
+  "defence_rating": 3
+ },
+ {
+  "team": "BRE",
+  "gw": 16,
+  "opponent": "NEW (H)",
+  "xg_for": 1.82,
+  "xg_against": 1.47,
+  "p_clean_sheet": 0.229,
+  "attack_rating": 1,
+  "defence_rating": 3
+ },
+ {
+  "team": "BRE",
+  "gw": 17,
+  "opponent": "IPS (A)",
+  "xg_for": 1.78,
+  "xg_against": 1.24,
+  "p_clean_sheet": 0.288,
+  "attack_rating": 2,
+  "defence_rating": 2
+ },
+ {
+  "team": "BRE",
+  "gw": 18,
+  "opponent": "COV (A)",
+  "xg_for": 1.74,
+  "xg_against": 1.24,
+  "p_clean_sheet": 0.29,
+  "attack_rating": 2,
+  "defence_rating": 2
+ },
+ {
+  "team": "BRE",
+  "gw": 19,
+  "opponent": "CRY (H)",
+  "xg_for": 1.94,
+  "xg_against": 1.49,
+  "p_clean_sheet": 0.225,
+  "attack_rating": 1,
+  "defence_rating": 3
+ },
+ {
+  "team": "BHA",
+  "gw": 14,
+  "opponent": "NFO (A)",
+  "xg_for": 1.53,
+  "xg_against": 1.39,
+  "p_clean_sheet": 0.249,
+  "attack_rating": 3,
+  "defence_rating": 2
+ },
+ {
+  "team": "BHA",
+  "gw": 15,
+  "opponent": "EVE (H)",
+  "xg_for": 1.87,
+  "xg_against": 1.15,
+  "p_clean_sheet": 0.318,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "BHA",
+  "gw": 16,
+  "opponent": "IPS (H)",
+  "xg_for": 2.09,
+  "xg_against": 0.95,
+  "p_clean_sheet": 0.387,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "BHA",
+  "gw": 17,
+  "opponent": "FUL (A)",
+  "xg_for": 1.47,
+  "xg_against": 1.42,
+  "p_clean_sheet": 0.241,
+  "attack_rating": 3,
+  "defence_rating": 3
+ },
+ {
+  "team": "BHA",
+  "gw": 18,
+  "opponent": "TOT (A)",
+  "xg_for": 1.42,
+  "xg_against": 1.26,
+  "p_clean_sheet": 0.285,
+  "attack_rating": 3,
+  "defence_rating": 2
+ },
+ {
+  "team": "BHA",
+  "gw": 19,
+  "opponent": "MUN (H)",
+  "xg_for": 1.74,
+  "xg_against": 1.52,
+  "p_clean_sheet": 0.22,
+  "attack_rating": 2,
+  "defence_rating": 3
+ },
+ {
+  "team": "CHE",
+  "gw": 14,
+  "opponent": "LIV (H)",
+  "xg_for": 1.78,
+  "xg_against": 1.56,
+  "p_clean_sheet": 0.211,
+  "attack_rating": 2,
+  "defence_rating": 3
+ },
+ {
+  "team": "CHE",
+  "gw": 15,
+  "opponent": "MCI (A)",
+  "xg_for": 1.42,
+  "xg_against": 2.12,
+  "p_clean_sheet": 0.12,
+  "attack_rating": 3,
+  "defence_rating": 5
+ },
+ {
+  "team": "CHE",
+  "gw": 16,
+  "opponent": "AVL (H)",
+  "xg_for": 2.0,
+  "xg_against": 1.31,
+  "p_clean_sheet": 0.27,
+  "attack_rating": 1,
+  "defence_rating": 2
+ },
+ {
+  "team": "CHE",
+  "gw": 17,
+  "opponent": "COV (A)",
+  "xg_for": 1.85,
+  "xg_against": 1.22,
+  "p_clean_sheet": 0.297,
+  "attack_rating": 1,
+  "defence_rating": 2
+ },
+ {
+  "team": "CHE",
+  "gw": 18,
+  "opponent": "IPS (A)",
+  "xg_for": 1.9,
+  "xg_against": 1.22,
+  "p_clean_sheet": 0.294,
+  "attack_rating": 1,
+  "defence_rating": 2
+ },
+ {
+  "team": "CHE",
+  "gw": 19,
+  "opponent": "NEW (H)",
+  "xg_for": 1.94,
+  "xg_against": 1.45,
+  "p_clean_sheet": 0.235,
+  "attack_rating": 1,
+  "defence_rating": 3
+ },
+ {
+  "team": "COV",
+  "gw": 14,
+  "opponent": "MUN (A)",
+  "xg_for": 0.98,
+  "xg_against": 2.2,
+  "p_clean_sheet": 0.111,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "COV",
+  "gw": 15,
+  "opponent": "AVL (H)",
+  "xg_for": 1.23,
+  "xg_against": 1.48,
+  "p_clean_sheet": 0.228,
+  "attack_rating": 4,
+  "defence_rating": 3
+ },
+ {
+  "team": "COV",
+  "gw": 16,
+  "opponent": "BOU (A)",
+  "xg_for": 1.04,
+  "xg_against": 2.18,
+  "p_clean_sheet": 0.113,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "COV",
+  "gw": 17,
+  "opponent": "CHE (H)",
+  "xg_for": 1.22,
+  "xg_against": 1.85,
+  "p_clean_sheet": 0.157,
+  "attack_rating": 4,
+  "defence_rating": 5
+ },
+ {
+  "team": "COV",
+  "gw": 18,
+  "opponent": "BRE (H)",
+  "xg_for": 1.24,
+  "xg_against": 1.74,
+  "p_clean_sheet": 0.176,
+  "attack_rating": 4,
+  "defence_rating": 4
+ },
+ {
+  "team": "COV",
+  "gw": 19,
+  "opponent": "LIV (A)",
+  "xg_for": 0.91,
+  "xg_against": 2.1,
+  "p_clean_sheet": 0.122,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "CRY",
+  "gw": 14,
+  "opponent": "AVL (A)",
+  "xg_for": 1.49,
+  "xg_against": 1.65,
+  "p_clean_sheet": 0.192,
+  "attack_rating": 3,
+  "defence_rating": 4
+ },
+ {
+  "team": "CRY",
+  "gw": 15,
+  "opponent": "MUN (H)",
+  "xg_for": 1.7,
+  "xg_against": 1.71,
+  "p_clean_sheet": 0.181,
+  "attack_rating": 2,
+  "defence_rating": 4
+ },
+ {
+  "team": "CRY",
+  "gw": 16,
+  "opponent": "SUN (A)",
+  "xg_for": 1.47,
+  "xg_against": 1.36,
+  "p_clean_sheet": 0.257,
+  "attack_rating": 3,
+  "defence_rating": 2
+ },
+ {
+  "team": "CRY",
+  "gw": 17,
+  "opponent": "ARS (H)",
+  "xg_for": 1.11,
+  "xg_against": 1.73,
+  "p_clean_sheet": 0.178,
+  "attack_rating": 5,
+  "defence_rating": 4
+ },
+ {
+  "team": "CRY",
+  "gw": 18,
+  "opponent": "BOU (H)",
+  "xg_for": 1.81,
+  "xg_against": 1.7,
+  "p_clean_sheet": 0.183,
+  "attack_rating": 1,
+  "defence_rating": 4
+ },
+ {
+  "team": "CRY",
+  "gw": 19,
+  "opponent": "BRE (A)",
+  "xg_for": 1.49,
+  "xg_against": 1.94,
+  "p_clean_sheet": 0.144,
+  "attack_rating": 3,
+  "defence_rating": 5
+ },
+ {
+  "team": "EVE",
+  "gw": 14,
+  "opponent": "FUL (H)",
+  "xg_for": 1.45,
+  "xg_against": 1.32,
+  "p_clean_sheet": 0.268,
+  "attack_rating": 3,
+  "defence_rating": 2
+ },
+ {
+  "team": "EVE",
+  "gw": 15,
+  "opponent": "BHA (A)",
+  "xg_for": 1.15,
+  "xg_against": 1.87,
+  "p_clean_sheet": 0.155,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "EVE",
+  "gw": 16,
+  "opponent": "NFO (A)",
+  "xg_for": 1.25,
+  "xg_against": 1.54,
+  "p_clean_sheet": 0.214,
+  "attack_rating": 4,
+  "defence_rating": 3
+ },
+ {
+  "team": "EVE",
+  "gw": 17,
+  "opponent": "SUN (H)",
+  "xg_for": 1.48,
+  "xg_against": 1.11,
+  "p_clean_sheet": 0.329,
+  "attack_rating": 3,
+  "defence_rating": 1
+ },
+ {
+  "team": "EVE",
+  "gw": 18,
+  "opponent": "MCI (H)",
+  "xg_for": 1.28,
+  "xg_against": 1.83,
+  "p_clean_sheet": 0.161,
+  "attack_rating": 4,
+  "defence_rating": 5
+ },
+ {
+  "team": "EVE",
+  "gw": 19,
+  "opponent": "LEE (A)",
+  "xg_for": 1.22,
+  "xg_against": 1.74,
+  "p_clean_sheet": 0.176,
+  "attack_rating": 4,
+  "defence_rating": 4
+ },
+ {
+  "team": "FUL",
+  "gw": 14,
+  "opponent": "EVE (A)",
+  "xg_for": 1.32,
+  "xg_against": 1.45,
+  "p_clean_sheet": 0.236,
+  "attack_rating": 4,
+  "defence_rating": 3
+ },
+ {
+  "team": "FUL",
+  "gw": 15,
+  "opponent": "BRE (H)",
+  "xg_for": 1.56,
+  "xg_against": 1.51,
+  "p_clean_sheet": 0.221,
+  "attack_rating": 3,
+  "defence_rating": 3
+ },
+ {
+  "team": "FUL",
+  "gw": 16,
+  "opponent": "LEE (A)",
+  "xg_for": 1.27,
+  "xg_against": 1.65,
+  "p_clean_sheet": 0.193,
+  "attack_rating": 4,
+  "defence_rating": 4
+ },
+ {
+  "team": "FUL",
+  "gw": 17,
+  "opponent": "BHA (H)",
+  "xg_for": 1.42,
+  "xg_against": 1.47,
+  "p_clean_sheet": 0.229,
+  "attack_rating": 3,
+  "defence_rating": 3
+ },
+ {
+  "team": "FUL",
+  "gw": 18,
+  "opponent": "ARS (H)",
+  "xg_for": 0.97,
+  "xg_against": 1.61,
+  "p_clean_sheet": 0.2,
+  "attack_rating": 5,
+  "defence_rating": 4
+ },
+ {
+  "team": "FUL",
+  "gw": 19,
+  "opponent": "NFO (A)",
+  "xg_for": 1.3,
+  "xg_against": 1.46,
+  "p_clean_sheet": 0.232,
+  "attack_rating": 4,
+  "defence_rating": 3
+ },
+ {
+  "team": "HUL",
+  "gw": 14,
+  "opponent": "BOU (A)",
+  "xg_for": 1.04,
+  "xg_against": 2.16,
+  "p_clean_sheet": 0.116,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "HUL",
+  "gw": 15,
+  "opponent": "TOT (H)",
+  "xg_for": 1.14,
+  "xg_against": 1.25,
+  "p_clean_sheet": 0.286,
+  "attack_rating": 5,
+  "defence_rating": 2
+ },
+ {
+  "team": "HUL",
+  "gw": 16,
+  "opponent": "MCI (A)",
+  "xg_for": 0.88,
+  "xg_against": 2.36,
+  "p_clean_sheet": 0.094,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "HUL",
+  "gw": 17,
+  "opponent": "LIV (H)",
+  "xg_for": 1.1,
+  "xg_against": 1.73,
+  "p_clean_sheet": 0.177,
+  "attack_rating": 5,
+  "defence_rating": 4
+ },
+ {
+  "team": "HUL",
+  "gw": 18,
+  "opponent": "LEE (H)",
+  "xg_for": 1.21,
+  "xg_against": 1.56,
+  "p_clean_sheet": 0.21,
+  "attack_rating": 4,
+  "defence_rating": 3
+ },
+ {
+  "team": "HUL",
+  "gw": 19,
+  "opponent": "SUN (A)",
+  "xg_for": 1.02,
+  "xg_against": 1.44,
+  "p_clean_sheet": 0.237,
+  "attack_rating": 5,
+  "defence_rating": 3
+ },
+ {
+  "team": "IPS",
+  "gw": 14,
+  "opponent": "LEE (A)",
+  "xg_for": 1.01,
+  "xg_against": 1.95,
+  "p_clean_sheet": 0.143,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "IPS",
+  "gw": 15,
+  "opponent": "NEW (H)",
+  "xg_for": 1.21,
+  "xg_against": 1.67,
+  "p_clean_sheet": 0.187,
+  "attack_rating": 4,
+  "defence_rating": 4
+ },
+ {
+  "team": "IPS",
+  "gw": 16,
+  "opponent": "BHA (A)",
+  "xg_for": 0.95,
+  "xg_against": 2.09,
+  "p_clean_sheet": 0.124,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "IPS",
+  "gw": 17,
+  "opponent": "BRE (H)",
+  "xg_for": 1.24,
+  "xg_against": 1.78,
+  "p_clean_sheet": 0.168,
+  "attack_rating": 4,
+  "defence_rating": 4
+ },
+ {
+  "team": "IPS",
+  "gw": 18,
+  "opponent": "CHE (H)",
+  "xg_for": 1.22,
+  "xg_against": 1.9,
+  "p_clean_sheet": 0.15,
+  "attack_rating": 4,
+  "defence_rating": 5
+ },
+ {
+  "team": "IPS",
+  "gw": 19,
+  "opponent": "ARS (A)",
+  "xg_for": 0.65,
+  "xg_against": 2.28,
+  "p_clean_sheet": 0.102,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "LEE",
+  "gw": 14,
+  "opponent": "IPS (H)",
+  "xg_for": 1.95,
+  "xg_against": 1.01,
+  "p_clean_sheet": 0.363,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "LEE",
+  "gw": 15,
+  "opponent": "LIV (A)",
+  "xg_for": 1.27,
+  "xg_against": 1.86,
+  "p_clean_sheet": 0.156,
+  "attack_rating": 4,
+  "defence_rating": 5
+ },
+ {
+  "team": "LEE",
+  "gw": 16,
+  "opponent": "FUL (H)",
+  "xg_for": 1.65,
+  "xg_against": 1.27,
+  "p_clean_sheet": 0.282,
+  "attack_rating": 2,
+  "defence_rating": 2
+ },
+ {
+  "team": "LEE",
+  "gw": 17,
+  "opponent": "AVL (A)",
+  "xg_for": 1.42,
+  "xg_against": 1.56,
+  "p_clean_sheet": 0.21,
+  "attack_rating": 3,
+  "defence_rating": 4
+ },
+ {
+  "team": "LEE",
+  "gw": 18,
+  "opponent": "HUL (A)",
+  "xg_for": 1.56,
+  "xg_against": 1.21,
+  "p_clean_sheet": 0.299,
+  "attack_rating": 2,
+  "defence_rating": 1
+ },
+ {
+  "team": "LEE",
+  "gw": 19,
+  "opponent": "EVE (H)",
+  "xg_for": 1.74,
+  "xg_against": 1.22,
+  "p_clean_sheet": 0.294,
+  "attack_rating": 2,
+  "defence_rating": 2
+ },
+ {
+  "team": "LIV",
+  "gw": 14,
+  "opponent": "CHE (A)",
+  "xg_for": 1.56,
+  "xg_against": 1.78,
+  "p_clean_sheet": 0.169,
+  "attack_rating": 2,
+  "defence_rating": 4
+ },
+ {
+  "team": "LIV",
+  "gw": 15,
+  "opponent": "LEE (H)",
+  "xg_for": 1.86,
+  "xg_against": 1.27,
+  "p_clean_sheet": 0.282,
+  "attack_rating": 1,
+  "defence_rating": 2
+ },
+ {
+  "team": "LIV",
+  "gw": 16,
+  "opponent": "TOT (H)",
+  "xg_for": 1.76,
+  "xg_against": 1.02,
+  "p_clean_sheet": 0.362,
+  "attack_rating": 2,
+  "defence_rating": 1
+ },
+ {
+  "team": "LIV",
+  "gw": 17,
+  "opponent": "HUL (A)",
+  "xg_for": 1.73,
+  "xg_against": 1.1,
+  "p_clean_sheet": 0.334,
+  "attack_rating": 2,
+  "defence_rating": 1
+ },
+ {
+  "team": "LIV",
+  "gw": 18,
+  "opponent": "AVL (A)",
+  "xg_for": 1.58,
+  "xg_against": 1.42,
+  "p_clean_sheet": 0.242,
+  "attack_rating": 2,
+  "defence_rating": 2
+ },
+ {
+  "team": "LIV",
+  "gw": 19,
+  "opponent": "COV (H)",
+  "xg_for": 2.1,
+  "xg_against": 0.91,
+  "p_clean_sheet": 0.401,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "MCI",
+  "gw": 14,
+  "opponent": "BRE (A)",
+  "xg_for": 1.8,
+  "xg_against": 1.6,
+  "p_clean_sheet": 0.202,
+  "attack_rating": 2,
+  "defence_rating": 4
+ },
+ {
+  "team": "MCI",
+  "gw": 15,
+  "opponent": "CHE (H)",
+  "xg_for": 2.12,
+  "xg_against": 1.42,
+  "p_clean_sheet": 0.242,
+  "attack_rating": 1,
+  "defence_rating": 3
+ },
+ {
+  "team": "MCI",
+  "gw": 16,
+  "opponent": "HUL (H)",
+  "xg_for": 2.36,
+  "xg_against": 0.88,
+  "p_clean_sheet": 0.416,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "MCI",
+  "gw": 17,
+  "opponent": "NEW (A)",
+  "xg_for": 1.75,
+  "xg_against": 1.5,
+  "p_clean_sheet": 0.223,
+  "attack_rating": 2,
+  "defence_rating": 3
+ },
+ {
+  "team": "MCI",
+  "gw": 18,
+  "opponent": "EVE (A)",
+  "xg_for": 1.83,
+  "xg_against": 1.28,
+  "p_clean_sheet": 0.279,
+  "attack_rating": 1,
+  "defence_rating": 2
+ },
+ {
+  "team": "MCI",
+  "gw": 19,
+  "opponent": "TOT (H)",
+  "xg_for": 2.0,
+  "xg_against": 0.97,
+  "p_clean_sheet": 0.378,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "MUN",
+  "gw": 14,
+  "opponent": "COV (H)",
+  "xg_for": 2.2,
+  "xg_against": 0.98,
+  "p_clean_sheet": 0.376,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "MUN",
+  "gw": 15,
+  "opponent": "CRY (A)",
+  "xg_for": 1.71,
+  "xg_against": 1.7,
+  "p_clean_sheet": 0.184,
+  "attack_rating": 2,
+  "defence_rating": 4
+ },
+ {
+  "team": "MUN",
+  "gw": 16,
+  "opponent": "ARS (A)",
+  "xg_for": 1.03,
+  "xg_against": 1.9,
+  "p_clean_sheet": 0.149,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "MUN",
+  "gw": 17,
+  "opponent": "NFO (H)",
+  "xg_for": 1.99,
+  "xg_against": 1.2,
+  "p_clean_sheet": 0.301,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "MUN",
+  "gw": 18,
+  "opponent": "SUN (H)",
+  "xg_for": 1.96,
+  "xg_against": 1.04,
+  "p_clean_sheet": 0.354,
+  "attack_rating": 1,
+  "defence_rating": 1
+ },
+ {
+  "team": "MUN",
+  "gw": 19,
+  "opponent": "BHA (A)",
+  "xg_for": 1.52,
+  "xg_against": 1.74,
+  "p_clean_sheet": 0.175,
+  "attack_rating": 3,
+  "defence_rating": 4
+ },
+ {
+  "team": "NEW",
+  "gw": 14,
+  "opponent": "SUN (H)",
+  "xg_for": 1.75,
+  "xg_against": 1.06,
+  "p_clean_sheet": 0.346,
+  "attack_rating": 2,
+  "defence_rating": 1
+ },
+ {
+  "team": "NEW",
+  "gw": 15,
+  "opponent": "IPS (A)",
+  "xg_for": 1.67,
+  "xg_against": 1.21,
+  "p_clean_sheet": 0.299,
+  "attack_rating": 2,
+  "defence_rating": 1
+ },
+ {
+  "team": "NEW",
+  "gw": 16,
+  "opponent": "BRE (A)",
+  "xg_for": 1.47,
+  "xg_against": 1.82,
+  "p_clean_sheet": 0.162,
+  "attack_rating": 3,
+  "defence_rating": 4
+ },
+ {
+  "team": "NEW",
+  "gw": 17,
+  "opponent": "MCI (H)",
+  "xg_for": 1.5,
+  "xg_against": 1.75,
+  "p_clean_sheet": 0.175,
+  "attack_rating": 3,
+  "defence_rating": 4
+ },
+ {
+  "team": "NEW",
+  "gw": 18,
+  "opponent": "NFO (H)",
+  "xg_for": 1.77,
+  "xg_against": 1.23,
+  "p_clean_sheet": 0.293,
+  "attack_rating": 2,
+  "defence_rating": 2
+ },
+ {
+  "team": "NEW",
+  "gw": 19,
+  "opponent": "CHE (A)",
+  "xg_for": 1.45,
+  "xg_against": 1.94,
+  "p_clean_sheet": 0.144,
+  "attack_rating": 3,
+  "defence_rating": 5
+ },
+ {
+  "team": "NFO",
+  "gw": 14,
+  "opponent": "BHA (H)",
+  "xg_for": 1.39,
+  "xg_against": 1.53,
+  "p_clean_sheet": 0.216,
+  "attack_rating": 4,
+  "defence_rating": 3
+ },
+ {
+  "team": "NFO",
+  "gw": 15,
+  "opponent": "SUN (A)",
+  "xg_for": 1.25,
+  "xg_against": 1.31,
+  "p_clean_sheet": 0.269,
+  "attack_rating": 4,
+  "defence_rating": 2
+ },
+ {
+  "team": "NFO",
+  "gw": 16,
+  "opponent": "EVE (H)",
+  "xg_for": 1.54,
+  "xg_against": 1.25,
+  "p_clean_sheet": 0.286,
+  "attack_rating": 3,
+  "defence_rating": 2
+ },
+ {
+  "team": "NFO",
+  "gw": 17,
+  "opponent": "MUN (A)",
+  "xg_for": 1.2,
+  "xg_against": 1.99,
+  "p_clean_sheet": 0.137,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "NFO",
+  "gw": 18,
+  "opponent": "NEW (A)",
+  "xg_for": 1.23,
+  "xg_against": 1.77,
+  "p_clean_sheet": 0.171,
+  "attack_rating": 4,
+  "defence_rating": 4
+ },
+ {
+  "team": "NFO",
+  "gw": 19,
+  "opponent": "FUL (H)",
+  "xg_for": 1.46,
+  "xg_against": 1.3,
+  "p_clean_sheet": 0.273,
+  "attack_rating": 3,
+  "defence_rating": 2
+ },
+ {
+  "team": "TOT",
+  "gw": 14,
+  "opponent": "ARS (H)",
+  "xg_for": 0.86,
+  "xg_against": 1.55,
+  "p_clean_sheet": 0.213,
+  "attack_rating": 5,
+  "defence_rating": 3
+ },
+ {
+  "team": "TOT",
+  "gw": 15,
+  "opponent": "HUL (A)",
+  "xg_for": 1.25,
+  "xg_against": 1.14,
+  "p_clean_sheet": 0.318,
+  "attack_rating": 4,
+  "defence_rating": 1
+ },
+ {
+  "team": "TOT",
+  "gw": 16,
+  "opponent": "LIV (A)",
+  "xg_for": 1.02,
+  "xg_against": 1.76,
+  "p_clean_sheet": 0.172,
+  "attack_rating": 5,
+  "defence_rating": 4
+ },
+ {
+  "team": "TOT",
+  "gw": 17,
+  "opponent": "BOU (H)",
+  "xg_for": 1.39,
+  "xg_against": 1.52,
+  "p_clean_sheet": 0.218,
+  "attack_rating": 4,
+  "defence_rating": 3
+ },
+ {
+  "team": "TOT",
+  "gw": 18,
+  "opponent": "BHA (H)",
+  "xg_for": 1.26,
+  "xg_against": 1.42,
+  "p_clean_sheet": 0.242,
+  "attack_rating": 4,
+  "defence_rating": 2
+ },
+ {
+  "team": "TOT",
+  "gw": 19,
+  "opponent": "MCI (A)",
+  "xg_for": 0.97,
+  "xg_against": 2.0,
+  "p_clean_sheet": 0.135,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "SUN",
+  "gw": 14,
+  "opponent": "NEW (A)",
+  "xg_for": 1.06,
+  "xg_against": 1.75,
+  "p_clean_sheet": 0.175,
+  "attack_rating": 5,
+  "defence_rating": 4
+ },
+ {
+  "team": "SUN",
+  "gw": 15,
+  "opponent": "NFO (H)",
+  "xg_for": 1.31,
+  "xg_against": 1.25,
+  "p_clean_sheet": 0.286,
+  "attack_rating": 4,
+  "defence_rating": 2
+ },
+ {
+  "team": "SUN",
+  "gw": 16,
+  "opponent": "CRY (H)",
+  "xg_for": 1.36,
+  "xg_against": 1.47,
+  "p_clean_sheet": 0.229,
+  "attack_rating": 4,
+  "defence_rating": 3
+ },
+ {
+  "team": "SUN",
+  "gw": 17,
+  "opponent": "EVE (A)",
+  "xg_for": 1.11,
+  "xg_against": 1.48,
+  "p_clean_sheet": 0.227,
+  "attack_rating": 5,
+  "defence_rating": 3
+ },
+ {
+  "team": "SUN",
+  "gw": 18,
+  "opponent": "MUN (A)",
+  "xg_for": 1.04,
+  "xg_against": 1.96,
+  "p_clean_sheet": 0.141,
+  "attack_rating": 5,
+  "defence_rating": 5
+ },
+ {
+  "team": "SUN",
+  "gw": 19,
+  "opponent": "HUL (H)",
+  "xg_for": 1.44,
+  "xg_against": 1.02,
+  "p_clean_sheet": 0.361,
+  "attack_rating": 3,
+  "defence_rating": 1
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "gws_reviewed": 3,
+  "model_mae": 1.752,
+  "baseline_mae": 1.837,
+  "gws_model_beat_baselines": 3,
+  "recommended_moves_net_points": 9.0,
+  "points_left_on_table": 39,
+  "captaincy_gap": 19,
+  "luck_xi": -29.2,
+  "forecast_error_xi": 24.6,
+  "engine_captain_minus_yours": 0.0,
+  "recommended_minus_yours": 15.0
+ }
+]
