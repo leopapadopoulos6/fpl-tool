@@ -1,6 +1,6 @@
 # HANDOFF: FPL decision engine (entry 1020085)
 
-Last updated 2026-12-08 (mini-league race, your call, one decision; see §3). Read with `CLAUDE.md`, which describes the system; this file covers state, decisions and next steps.
+Last updated 2026-12-16 (self-hosting direction and the move to a dedicated FPL project; see §3, last entry). Read with `CLAUDE.md`, which describes the system; this file covers state, decisions and next steps.
 
 - Code branch: `claude/fpl-engine-architecture-ldhmeh`, merged into `main` with the manager's approval (7-8 Dec 2026); the routine runs `main`.
 - Data branch: `data`, one parentless commit (raw/2026-11-06, deadlines/gw10, history/*.parquet).
@@ -228,6 +228,38 @@ Context: the manager played the engine's GW14 Wildcard and scored 51; not playin
 4. Team news: no reliable free predicted-line-up API found; the minutes model uses FPL flags only.
 5. Book GW24+ pre-deadline runs in January.
 
+### Triple Captain question and the promoted-team prior (2026-12-11)
+The manager asked whether to play the set-1 Triple Captain in GW15 (Haaland v Chelsea) rather than the planned GW16 (v Hull), "as Chelsea concede a lot more goals than Hull".
+- **Model:** Haaland 5.9 xPts v Chelsea, 6.4 v Hull (P(10+) 18% vs 21%). The 0.5 gap is inside the tie band, and chip timing is not backtested. Answer given: near coin flip, slight lean GW16.
+- **Goals vs xG conceded:** Chelsea 1.71 GA/game but 1.53 xGA; Hull 1.00 GA but 1.46 xGA. On 40 PL team-seasons (2024-25 Understat sums, 2025-26 Core-Insights), first-14-game xGA predicts later GA (r 0.70), actual GA does not add to it (r 0.40 alone, coefficient ≈ 0 jointly), and the GA − xGA gap does not persist (slope ≈ 0). Script: none committed (scratch analysis).
+- **Finding for the model:** on this season's data alone the two defences rate equal (City λ 1.70 v both). Hull's weaker rating comes entirely from the promoted-team prior (relegated-team mean, dfn −0.136), which ridge 100 barely moves after 14 games (−0.118). **Open:** backtest a lighter prior for promoted teams (e.g. a smaller ridge or a decaying prior weight for promoted sides) on 2025-26; adopt only if the team-strength backtest improves. The manager was offered this and has not answered.
+- The manager's actual GW15 choice is not recorded here; check the GW15 review.
+
+### Self-hosting direction (discussed 2026-12-15/16; nothing built, no decisions final)
+The manager wants the tool self-hosted on their home lab, because finding this chat and the dashboard artifact among their other claude.ai chats is inconvenient. They said "No decisions made"; what follows is the agreed direction, to be confirmed before building.
+- **Shape:** a **live** copy at home running `main`, with Claude sessions as the **test** side (new ideas, self-audits, competing test branches run in parallel and graded against live on real gameweeks before promotion). Promote by an approved release tag, not by auto-pulling `main`; no deploys in the 24 h before a deadline.
+- **Both dashboards:** the manager wants the dashboard in **both** places: at home (live) and on claude.ai (to visualise tests). Agreed rule: the same page file in both; home is the single owner of accumulating state (forecast ledger, notes, league cache); the claude.ai copy becomes a clearly labelled TEST view fed by test-branch runs.
+- **Wrapper:** the page needs a standalone shell outside claude.ai that supplies what the Dashboard type supplies (`dash.data`/draw/params/links, theme tokens light/dark, d3, and a notes save endpoint). `scripts/dashboard_preview.py` is a test stub of exactly this; the production version is new work.
+- **UI branch:** the manager wants a branch for dashboard customisation that merges into `main` only when checks pass. Needs a written **data contract** (every dataset and field): CI checks the engine output matches it and the page reads only listed fields, plus the existing browser checks on fixture data and a real recent run.
+- **Database:** recommended **PostgreSQL in its own LXC** (several writers: live plus parallel test branches; per-branch read-only roles on live data; network-reachable; pg_dump backups). Alternatives weighed: DuckDB (fast analytics, single writer), SQLite (simplest, single writer), parquet files (today). Start collecting soon: the API serves current state only, so as-of-deadline prices, flags, news, set-piece order, top-10k EO and rivals' teams exist only if saved. Every new ingredient still has to pass the backtest gate.
+- **Storage estimate (measured):** history 20 MB (+3 MB/season); current tables, ledger, notes, reviews < 1 MB (+5 MB/season); one dashboard run 0.3 MB (~150 MB/season per branch); raw API snapshots 1–6 MB/day (~2.5 GB/season if all kept, ~250 MB if one per deadline); Python env 0.6 GB per checkout. A 32 GB container lasts years; 64 GB is generous.
+- **Sizing:** `fpl plan` peaked at 542 MB RSS, 61 s on 4 cores. Suggested container: 4 cores, 4 GB RAM.
+- **What-if app** (`fpl ui`, Streamlit): smoke-tested 2026-12-15, loads GW16 with no errors. Port 8501, health `/_stcore/health`; needs a daily `fpl build-tables` timer because it only builds tables when missing. Env: `FPL_TEAM_ID`, `FPL_LEAGUE_ID`, `FPL_DATA_DIR`; no secrets. Outbound only: fantasy.premierleague.com, raw.githubusercontent.com, github.com.
+- **Access:** VPN-only, by IP first; no port forwards and no public DNS changes. Not public (no login; every action runs the solver; personal and league data). Not static hosting (the Python solver runs for minutes). An internal hostname on a `.dev` domain needs valid HTTPS (HSTS preload) via DNS-01: defer; the lab project owns that choice.
+- **Notifications:** failure-only plus one pre-deadline line. A dead-man's switch (e.g. healthchecks.io) for runs that never report, and ntfy.sh (random topic, no personal data) or Pushover for "run/gate failed" and the final advice.
+- **Boundary with the Home Network project:** the FPL repo states what the tool needs in a `docs/DEPLOY.md` contract (to be written); the manager's separate Home Network project decides how the lab provides it. Never put IPs, router steps or other lab specifics in this public repo; never have the lab project edit FPL code. Routine FPL changes need no lab involvement once the box upgrades itself from approved releases.
+- **Privacy:** this repo and its `data` branch are public. Notes, rivals' team names and live outputs must go to private storage, not here.
+
+### Moving to a dedicated FPL project (2026-12-16)
+Recommended to the manager: do future FPL work in a new Claude Code project attached to this repo and the saved cloud environment **"FPL"** (allowed hosts: fantasy.premierleague.com, understat.com, clubelo.com, api.clubelo.com, github.com, raw.githubusercontent.com, codeload.github.com; env var `FPL_TEAM_ID`; no setup script). First message there: "Read CLAUDE.md and docs/HANDOFF.md, then continue." Nothing else moves: the scheduled refreshes (daily `trig_017HWLLYxFxVKABs973LRLWN`, pre-deadline GW16–23) and the dashboard artifact belong to the account, not to a session. The migration to the home lab is that project's first task, with the Home Network project handling the lab side. One project covers development, migration and maintenance; don't split them.
+
+**Open, after the move:**
+1. Confirm the self-hosting direction with the manager, then write `docs/DEPLOY.md` (the contract) and the data contract for datasets.
+2. Database schema and collectors for as-of-deadline data (start early; it can't be backfilled).
+3. Standalone dashboard wrapper with a notes endpoint; TEST label for the claude.ai copy.
+4. Promoted-team prior backtest (above).
+5. Items 1–5 of the 2026-12-08 list still stand.
+
 ## 4. In progress: exactly where it stopped
 1. **History-prior adoption gate.**
    - Current-season backtest, 2026-27 GW4–9, with code-default params (365, 0.5, 20), via `scripts/research/current_season_backtest.py`:
@@ -271,7 +303,7 @@ Context: the manager played the engine's GW14 Wildcard and scored 51; not playin
    - add congestion features (Core-Insights cup/European minutes in the previous 3–7 days) and `ramp_up_curve` games-back;
    - keep each only if P(start) Brier improves (`backtest/minutes.py`).
 9. **Routine prompt** (`update_trigger` on `trig_017HWLLYxFxVKABs973LRLWN`): make `git fetch --depth 1 origin data` and use `history/`, needed only once step 5 or 7 lands.
-10. **Merge PR #1 to `main`** (user decision). The snapshot workflow and the routine's `main` preference depend on it. After merging, check that the first scheduled snapshot run publishes and that `data` stays at one commit.
+10. **Done (8 Dec 2026): merged to `main`.** Still to check: that a scheduled snapshot run has published and that `data` stays at one commit.
 11. **Grade GW10** once `event-status` shows `bonus_added` and scores are locked: `uv run fpl review --gw 10`. The routine also does this.
 12. **Retry the live adapters** (Understat, ClubElo) when reachable; they'd fill 2025-26+ Understat and give an external Elo check.
 
@@ -292,16 +324,16 @@ Context: the manager played the engine's GW14 Wildcard and scored 51; not playin
 - **`team_season` xG:** comes from mixed sources by era (FPL sums 2022+, Understat player sums 2021-22, Understat team files 2019-21), so the level differs by era.
 - **Config:** `FPL_TEAM_ID` wasn't set in the session environment that built the layer; config falls back to `FPL_ENTRY_ID`, then 1020085.
 - **Open questions for the user:**
-  - merge PR #1?
-  - watch PR #1 with PR-activity subscription? (asked, unanswered)
+  - confirm the self-hosting direction (§3, last entries);
+  - test a lighter promoted-team prior? (offered 2026-12-11, unanswered)
 
 ## 7. Environment constraints (cloud container)
 - **Network:**
   - Egress goes through an HTTPS-CONNECT-only proxy. **Plain HTTP fails (405)**, so HTTP-only APIs are unusable.
   - **GitHub:**
-    - the REST API and web pages (github.com HTML) are blocked;
+    - github.com web pages (HTML) are blocked; the REST API works through `gh api`;
     - the git protocol (clone/fetch/push) and raw.githubusercontent.com work, so sources use sparse, blob-filtered git clones (`history/sources/gitsparse.py`);
-    - GitHub actions in-session go through the GitHub MCP tools; `gh` is for search only.
+    - GitHub actions in-session: the built-in GitHub MCP tools were retired (Dec 2026); use `gh api` REST (e.g. `gh api repos/{owner}/{repo}/commits/{sha}/check-runs`). `gh` porcelain (`gh pr`, `gh repo view`) fails because GraphQL is refused.
   - **understat.com:** reachable, but every URL (incl. robots.txt) returns the "We will come back soon" maintenance page.
   - **ClubElo:**
     - `api.clubelo.com` is HTTP-only (HTTPS fails: DNS or connection reset);
