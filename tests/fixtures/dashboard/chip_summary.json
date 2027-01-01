@@ -4,6 +4,13 @@
   "horizon": "GW14–23",
   "runner_up": "Wildcard GW14, Triple Captain GW16, Bench Boost GW19",
   "runner_up_cost": -0.2,
-  "solves": 35
+  "solves": 35,
+  "set": "First-half",
+  "deadline_gw": 19,
+  "headline": "Play Wildcard now, Triple Captain GW16, Bench Boost GW17.",
+  "set_note": "All first-half chips are lost after the gameweek 19 deadline. The plan looks 4 gameweeks past it so a late Wildcard keeps its value.",
+  "irregular_gws": "none",
+  "held": "",
+  "hold_rule": ""
  }
 ]

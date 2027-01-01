@@ -24,7 +24,8 @@ from fpl.backtest import minutes as bt_min
 from fpl.backtest import team_risk as bt_risk
 from fpl.backtest import team_strength as bt_team
 from fpl.backtest import xpts as bt_xpts
-from fpl.chips.joint import CHIP_DECAY, CHIP_LABEL, plan_joint
+from fpl.chips import holding
+from fpl.chips.joint import CHIP_DECAY, CHIP_LABEL, SEARCHED, plan_joint
 from fpl.data import minutes_data
 from fpl.data.features import build_player_features, minutes_context
 from fpl.data.priors import team_prior
@@ -225,6 +226,9 @@ def build(b: Bootstrap, fixtures: list[Fixture], pm: pd.DataFrame, tm: pd.DataFr
     chip_out = (_chips(b, fixtures, pm, tm, state, rules, prior, settings, mdata, runs)
                 if chips else {})
     out["assumptions"][0]["avoided"] = ", ".join(prefs.load().get("avoid", [])) or "none"
+    csum = (chip_out.get("chip_summary") or [{}])[0]
+    if csum.get("hold_rule"):
+        out["assumptions"][0]["chip_hold_rule"] = csum["hold_rule"]
     fixed = planned_chips(chip_out, state.next_gw)
     plan_horizon = max([horizon] + [g - state.next_gw + 1 for g in fixed])
     out["assumptions"][0].update({
@@ -670,10 +674,11 @@ def _wildcard(joint, state: ManagerState, eo: dict, own: dict, b: Bootstrap,
               fixtures: list[Fixture], chip_plan: list[dict]) -> dict[str, list[dict]]:
     """The joint chip plan's Wildcard, made visible: the Wildcard week's 15 (XI in pick
     order, then the bench in auto-sub order, with the player-card fields), the plan from
-    that week on, and a one-row summary. Empty when the plan has no Wildcard."""
+    that week on, and a one-row summary. Empty when the plan has no Wildcard or holds it."""
     res = joint.result
     wc_gw = res.assignment.get("wildcard")
-    if wc_gw is None:
+    held = any(r["chip"] == "Wildcard" and r.get("hold") == "Yes" for r in chip_plan)
+    if wc_gw is None or held:
         return {}
     plan, fc, players = res.best, joint.forecast, joint.players
     names = players["name"].to_dict()
@@ -755,7 +760,6 @@ def _wildcard(joint, state: ManagerState, eo: dict, own: dict, b: Bootstrap,
             "wildcard_alternatives": alts}
 
 
-CHIP_TAIL_GWS = 4  # plan this many GWs past the chips' deadline (squad value after it)
 PLAN_CHIP_WINDOW = 8  # Bench Boost / Triple Captain planned within this many GWs are fixed
 #                       into the transfer plan (its horizon stretches to reach them)
 PLANNED_CHIPS = {"Bench Boost": "bboost", "Triple Captain": "3xc"}
@@ -768,7 +772,9 @@ def planned_chips(chip_out: dict[str, list[dict]], next_gw: int) -> dict[int, st
     out = {}
     for r in chip_out.get("chip_plan", []):
         c = PLANNED_CHIPS.get(r["chip"])
-        if c and next_gw <= int(r["best_gw"]) < next_gw + PLAN_CHIP_WINDOW:
+        if not c or r.get("hold") == "Yes" or r.get("best_gw") is None:
+            continue
+        if next_gw <= int(r["best_gw"]) < next_gw + PLAN_CHIP_WINDOW:
             out[int(r["best_gw"])] = c
     return out
 
@@ -838,20 +844,27 @@ def _wildcard_stability(res, inp: OptInput, boot_inputs, runs: int) -> dict:
 
 def _chips(b, fixtures, pm, tm, state, rules, prior, settings,
            mdata=None, wc_runs: int = WC_RUNS) -> dict[str, list[dict]]:
-    """Joint timing of the remaining first-half chips (Wildcard, Bench Boost, Triple
-    Captain), planned to GW19 + CHIP_TAIL_GWS so a late Wildcard keeps its value."""
-    first_half = [w for w in state.chips_available if w.stop_event <= 19]
-    if not first_half:
+    """Joint timing of the chip set in play (``holding.active_chips``): the first half's
+    until the GW19 deadline, the second half's after it. Chips that must be used before the
+    horizon ends are always placed; chips that last past it are held unless their best week
+    stands out (``holding.hold_reasons``)."""
+    active = holding.active_chips(state.chips_available, state.next_gw)
+    if not active:
         return {}
-    end = min(38, max(w.stop_event for w in first_half) + CHIP_TAIL_GWS)
+    stop = max(w.stop_event for w in active)
+    end = holding.horizon_end(stop, state.next_gw)
     kw = dict(horizon=end - state.next_gw + 1, start_gw=state.next_gw, minutes_data=mdata)
     fc = forecast(b, fixtures, pm, tm, rules, prior, **kw)
     from fpl.engine import players_frame
     players = players_frame(b, state, rules)
     inp = _chip_input(fc, players, state, rules, replace(settings, mip_gap=0.001))
-    res = plan_joint(inp, first_half)
+    odd = holding.irregular_gws(fixtures, list(fc.gws), [t.id for t in b.teams])
+    searched = SEARCHED + (("freehit",) if odd else ())
+    res = plan_joint(inp, active, searched=searched)
+    holdable = {w.name for w in active if w.stop_event > fc.gws[-1]}
+    holds = holding.hold_reasons(res.by_gw, res.assignment, holdable)
     stab = None
-    if "wildcard" in res.assignment:
+    if "wildcard" in res.assignment and "wildcard" not in holds:
         def boot_inputs(rng):
             return _chip_input(forecast(b, fixtures, pm, tm, rules, prior, boot=rng, **kw),
                                players, state, rules, inp.settings)
@@ -865,15 +878,46 @@ def _chips(b, fixtures, pm, tm, state, rules, prior, settings,
         rows = [r for r in res.by_gw if r["chip"] == chip]
         best = next(r for r in rows if r["gw"] == gw)
         alt = max((r for r in rows if r["gw"] != gw), key=lambda r: r["gain"], default=None)
+        held = chip in holds
         plan_rows.append({
             "chip": CHIP_LABEL.get(chip, chip), "best_gw": gw,
             "gain": round(best["gain"], 2),
             "next_best_gw": alt["gw"] if alt else None,
             "cost_of_next_best": round(alt["gain"] - best["gain"], 2) if alt else None,
-            "now": "Yes" if gw == fc.gws[0] else "",
+            "now": "Yes" if gw == fc.gws[0] and not held else "",
+            "hold": "Yes" if held else "",
+            "advice": ("Hold" if held else "Play now" if gw == fc.gws[0] else f"Play GW{gw}"),
+            "reason": holds.get(chip, ""),
         })
+    span = f"GW{fc.gws[0]}–{fc.gws[-1]}"
+    for w in active:
+        if w.name not in res.assignment and w.name not in {r["chip"] for r in plan_rows}:
+            why = (f"no blank or double gameweek in {span}" if w.name == "freehit"
+                   else f"not searched in {span}")
+            plan_rows.append({"chip": CHIP_LABEL.get(w.name, w.name), "best_gw": None,
+                              "gain": None, "next_best_gw": None, "cost_of_next_best": None,
+                              "now": "", "hold": "Yes", "advice": "Hold", "reason": why})
+    held_names = [r["chip"] for r in plan_rows if r["hold"] == "Yes"]
+    headline = holding.headline(plan_rows, span, bool(odd))
+    first_half = stop < holding.LAST_GW
+    set_note = (f"All first-half chips are lost after the gameweek {stop} deadline. The plan "
+                f"looks {holding.CHIP_TAIL_GWS} gameweeks past it so a late Wildcard keeps "
+                "its value." if first_half else
+                f"Second-half chips last until gameweek {stop}. The planner looks "
+                f"{len(fc.gws)} gameweeks ahead and holds a chip unless its best week stands "
+                f"out: a Bench Boost, Triple Captain or Free Hit needs a week worth "
+                f"{holding.HOLD_RATIO:g}× a typical one (a double or blank gameweek), a "
+                f"Wildcard {holding.WC_PLAY_MIN:g}+ expected points over the plan.")
     summary = [{"chips_value": round(res.chips_value, 2),
-                "horizon": f"GW{fc.gws[0]}–{fc.gws[-1]}",
+                "horizon": span,
+                "set": "First-half" if first_half else "Second-half",
+                "deadline_gw": stop,
+                "headline": headline,
+                "set_note": set_note,
+                "irregular_gws": ", ".join(f"GW{g} {k}" for g, k in sorted(odd.items()))
+                or "none",
+                "held": ", ".join(held_names),
+                "hold_rule": "" if first_half else holding.HOLD_RULE,
                 "runner_up": ", ".join(f"{CHIP_LABEL.get(c, c)} GW{g}" for c, g in
                                        sorted(res.runner_up[0].items(), key=lambda kv: kv[1]))
                 if res.runner_up else "",

@@ -1,6 +1,6 @@
 # HANDOFF: FPL decision engine (entry 1020085)
 
-Last updated 2026-12-16 (self-hosting direction and the move to a dedicated FPL project; see §3, last entry). Read with `CLAUDE.md`, which describes the system; this file covers state, decisions and next steps.
+Last updated 2027-01-01 (second-half chip planning and the GW19 analysis; see §3, last entry). Read with `CLAUDE.md`, which describes the system; this file covers state, decisions and next steps.
 
 - Code branch: `claude/fpl-engine-architecture-ldhmeh`, merged into `main` with the manager's approval (7-8 Dec 2026); the routine runs `main`.
 - Data branch: `data`, one parentless commit (raw/2026-11-06, deadlines/gw10, history/*.parquet).
@@ -259,6 +259,12 @@ Recommended to the manager: do future FPL work in a new Claude Code project atta
 3. Standalone dashboard wrapper with a notes endpoint; TEST label for the claude.ai copy.
 4. Promoted-team prior backtest (above).
 5. Items 1–5 of the 2026-12-08 list still stand.
+
+### GW19 decisions and second-half chip planning (2027-01-01)
+- **GW19 questions (no code):** João Pedro, Wirtz, Barnes, Isak, Thiago, Alysson and funding sales, all scored as scenarios with the Bench Boost fixed in GW19 and the mini-league race (rivals' real teams, Free Hit teams swapped back to GW17). The deciding input turned out to be **Barry's start chance**: minutes v2 gave him 0.61 after one 11-minute sub appearance in GW18 (he started GW1–17; Everton started no forward that day). At 0.61 the Isak plan led (+2.8); at 0.92 keeping Barry led and the Isak plan fell to −1.6. The manager judged him still the starter. Final advice: Jacquet → Hincapie, Rudoni → McGinn, Tavernier → Szoboszlai with the Bench Boost (top-4 56.0%).
+  - Lesson for minutes v2: a single rest day for a nailed starter in a congested festive run costs him ~0.3 of start chance. `congested_miss` exists but did not catch an 11-minute sub appearance (not a 0-minute miss). Worth a slice in the minutes backtest.
+- **Career finishing, measured:** on 997 past player-seasons, predicting goals as xG × (career G + a)/(career xG + a) beats xG alone out of sample, best at a ≈ 80 xG (Poisson deviance 0.796 vs 0.813, −2%). Finishing repeats, weakly: a career over-performance counts about halfway at 80 career xG. Effects over six GWs: Haaland +1.2, Barnes +0.6, Rogers +0.6, Calvert-Lewin −1.5 (1 of 10 seasons above xG). Not in the engine; a candidate for the xPts backtest gate (scripts were scratch, not committed). Gap: careers before a player's PL move are missing unless a vaastav Understat career file covers them (Barry, Thiago, Wirtz).
+- **Second-half chip planning (committed):** `chips/holding.py` and `report/build._chips` plan set 2 from GW20 with an 8-GW lookahead, search the Free Hit only when a blank or double is in range, and **hold** chips whose best week does not stand out (see CLAUDE.md, Chips). First run (GW20–30 from the post-GW19 squad): nothing stands out, all four held. Dashboard `#chips` now shows the set in play, a one-line headline, Advice and Why-hold columns.
 
 ## 4. In progress: exactly where it stopped
 1. **History-prior adoption gate.**

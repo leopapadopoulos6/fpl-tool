@@ -17,8 +17,9 @@ Triple Captain on Haaland looked worth 5.6 against 3.7 in GW15, when undiscounte
 were equal and GW16 was better). Chip gains are therefore in undiscounted expected points.
 
 The horizon runs ``tail_gws`` past the chips' deadline (default 4) so a late Wildcard's
-value to the squad after the deadline counts instead of being truncated. Free Hit is not
-searched (planned separately once blanks are announced).
+value to the squad after the deadline counts instead of being truncated. The Free Hit is
+searched only when the caller passes it (``searched``): ``report/build`` does so when the
+horizon holds a blank or double gameweek (see ``chips/holding.py``).
 """
 
 from __future__ import annotations
@@ -34,10 +35,11 @@ SEARCHED = ("wildcard", "bboost", "3xc")
 CHIP_DECAY = 1.0  # chips are timed on undiscounted expected points (see module docstring)
 
 
-def chip_search_space(available: list[ChipWindow], gws: list[int]) -> dict[str, list[int]]:
+def chip_search_space(available: list[ChipWindow], gws: list[int],
+                      searched: tuple[str, ...] = SEARCHED) -> dict[str, list[int]]:
     out: dict[str, list[int]] = {}
     for w in available:
-        if w.name in SEARCHED:
+        if w.name in searched:
             out.setdefault(w.name, [])
             out[w.name] += [g for g in gws if w.contains(g)]
     return {k: sorted(set(v)) for k, v in out.items() if v}
@@ -64,8 +66,9 @@ class JointResult:
 
 
 def plan_joint(inp: OptInput, available: list[ChipWindow], time_limit: float = 30.0,
-               max_rounds: int = 4, decay: float = CHIP_DECAY) -> JointResult:
-    search = chip_search_space(available, inp.gws)
+               max_rounds: int = 4, decay: float = CHIP_DECAY,
+               searched: tuple[str, ...] = SEARCHED) -> JointResult:
+    search = chip_search_space(available, inp.gws, searched)
     base = replace(inp, chips={}, chip_search={},
                    settings=replace(inp.settings, time_limit=time_limit, decay=decay))
     cache: dict[frozenset, Plan] = {}

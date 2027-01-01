@@ -5,7 +5,10 @@
   "gain": 11.89,
   "next_best_gw": 15,
   "cost_of_next_best": -2.52,
-  "now": "Yes"
+  "now": "Yes",
+  "hold": "",
+  "advice": "Play now",
+  "reason": ""
  },
  {
   "chip": "Triple Captain",
@@ -13,7 +16,10 @@
   "gain": 6.16,
   "next_best_gw": 19,
   "cost_of_next_best": -0.68,
-  "now": ""
+  "now": "",
+  "hold": "",
+  "advice": "Play GW16",
+  "reason": ""
  },
  {
   "chip": "Bench Boost",
@@ -21,6 +27,9 @@
   "gain": 13.57,
   "next_best_gw": 19,
   "cost_of_next_best": -0.2,
-  "now": ""
+  "now": "",
+  "hold": "",
+  "advice": "Play GW17",
+  "reason": ""
  }
 ]

@@ -419,22 +419,26 @@
   </section>
 
   <section class="hb-card" id="chips" data-model-section>
-    <h2>First-half chips</h2>
-    <p class="hb-lede">Planned together, your Wildcard, Bench Boost and Triple Captain are worth
+    <h2><span data-draw="chips-set" data-source="chip_summary" data-field="set" data-row="0">—</span> chips</h2>
+    <p class="hb-lede"><b data-draw="chips-headline" data-source="chip_summary" data-field="headline" data-row="0">—</b></p>
+    <p class="hb-note">Played at their best weeks, the chips searched are worth
       <b data-draw="chips-value" data-source="chip_summary" data-field="chips_value" data-row="0">—</b> expected points over
       <span data-draw="chips-horizon" data-source="chip_summary" data-field="horizon" data-row="0">—</span>.
       Next-best plan: <span data-draw="chips-runner" data-source="chip_summary" data-field="runner_up" data-row="0">—</span>
-      (<span data-draw="chips-runner-cost" data-source="chip_summary" data-field="runner_up_cost" data-row="0">—</span>).</p>
-    <p class="hb-note">All first-half chips are lost after the gameweek 19 deadline. The plan looks four gameweeks past it so a late Wildcard keeps its value. Doubles and blanks are not announced yet, so late gameweeks will move.</p>
+      (<span data-draw="chips-runner-cost" data-source="chip_summary" data-field="runner_up_cost" data-row="0">—</span>).
+      Blank or double gameweeks in range: <span data-draw="chips-irregular" data-source="chip_summary" data-field="irregular_gws" data-row="0">—</span>.</p>
+    <p class="hb-note" data-draw="chips-set-note" data-source="chip_summary" data-field="set_note" data-row="0"></p>
     <p class="hb-note"><b>Not backtested.</b> Unlike the player forecasts, the chip weeks have not yet been tested against simple rules on past seasons. Treat them as the model's view, not a tested call.</p>
     <div class="hb-scroll">
       <table data-source="chip_plan" data-row-key="chip" aria-label="Chip plan">
         <thead><tr>
           <th data-field="chip">Chip</th>
+          <th data-field="advice">Advice</th>
           <th data-field="best_gw" class="num">Best GW</th>
           <th data-field="gain" class="num">Worth</th>
           <th data-field="next_best_gw" class="num">Next best GW</th>
           <th data-field="cost_of_next_best" class="num">Cost of waiting/moving</th>
+          <th data-field="reason" class="wide-only">Why hold</th>
         </tr></thead>
         <tbody data-draw="chip-plan"></tbody>
       </table>
@@ -783,7 +787,7 @@
   <div class="hb-grid">
     <section class="hb-card" id="chip-status">
       <h2>Chips</h2>
-      <p class="hb-note">First-half chips cannot be carried over: anything unused is lost at the gameweek 19 deadline.</p>
+      <p class="hb-note">Chips cannot be carried from one half to the next: first-half chips are lost at the gameweek 19 deadline, second-half chips at the end of the season.</p>
       <div class="hb-scroll">
         <table data-source="chips" data-row-key="chip,set" aria-label="Chips">
           <thead><tr>
@@ -1133,6 +1137,10 @@
     el.textContent = r && r[f] != null && r[f] !== '' ? (fmt ? fmt(r[f]) : String(r[f])) : '—';
   };
   dash.draw('chips-value', firstField('chip_summary', 'chips_value', f1));
+  dash.draw('chips-set', firstField('chip_summary', 'set'));
+  dash.draw('chips-headline', firstField('chip_summary', 'headline'));
+  dash.draw('chips-irregular', firstField('chip_summary', 'irregular_gws'));
+  dash.draw('chips-set-note', (el) => { const r = rowsOf('chip_summary')[0]; el.textContent = r && r.set_note ? r.set_note : ''; });
   dash.draw('chips-horizon', firstField('chip_summary', 'horizon'));
   dash.draw('chips-runner', firstField('chip_summary', 'runner_up'));
   dash.draw('chips-runner-cost', firstField('chip_summary', 'runner_up_cost', f1));
@@ -1248,10 +1256,12 @@
       tr.dataset.key = r.chip;
       if (r.now === 'Yes') tr.className = 'hb-rec';
       td(tr, r.chip, 'nowrap');
-      td(tr, String(r.best_gw), 'num');
-      td(tr, f1(r.gain), 'num');
+      td(tr, r.advice || (r.now === 'Yes' ? 'Play now' : 'Play GW' + r.best_gw), 'nowrap' + (r.hold === 'Yes' ? ' muted' : ''));
+      td(tr, r.best_gw == null ? '' : String(r.best_gw), 'num');
+      td(tr, r.gain == null ? '' : f1(r.gain), 'num');
       td(tr, r.next_best_gw == null ? '' : String(r.next_best_gw), 'num muted');
       td(tr, r.cost_of_next_best == null ? '' : f1(r.cost_of_next_best), 'num muted');
+      td(tr, r.reason || '', 'wide-only muted');
     }
   });
 

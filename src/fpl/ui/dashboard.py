@@ -230,8 +230,9 @@ DATASET_META = {
                        "order the engine would pick for the coming gameweek, with expected "
                        "points, next fixture and our fixture rating."),
     "plan": ("Transfer plan", "The recommended transfer path for each gameweek of the horizon."),
-    "chip_gain": ("Chip gains", "Expected gain from each remaining first-half chip in each "
-                  "gameweek up to GW19, versus not playing it."),
+    "chip_gain": ("Chip gains", "Expected gain from each chip still in play (first half until "
+                  "GW19, then the second half) in each gameweek the planner searched, versus "
+                  "not playing it."),
     "players": ("Player forecasts", "Expected points for the next six gameweeks for your players "
                 "and the leading options per position, with start chance, price and top-10k "
                 "ownership."),
@@ -242,10 +243,12 @@ DATASET_META = {
                      "against simple baselines."),
     "calibration": ("Calibration", "Predicted against actual values, grouped, for expected points "
                     "and start probability."),
-    "chip_plan": ("Chip plan", "Best gameweek for each remaining first-half chip when the chips "
-                  "are planned together, with the value of the next-best gameweek."),
-    "chip_summary": ("Chip plan summary", "Total value of the chip plan, the next-best plan and "
-                     "the planning horizon."),
+    "chip_plan": ("Chip plan", "Best gameweek for each chip still in play when the chips are "
+                  "planned together, whether to play or hold it and why, with the value of the "
+                  "next-best gameweek."),
+    "chip_summary": ("Chip plan summary", "The chip advice in one line, which half's chips it "
+                     "covers, the planning horizon, blank or double gameweeks in range, the "
+                     "hold rule, and the value of the plan and the next-best one."),
     "wildcard_squad": ("Wildcard squad", "The 15 the chip plan would pick on its Wildcard "
                        "week: starting eleven in order, then the bench in auto-sub order, "
                        "with kept or new, price, next-six-gameweek expected points, start "
